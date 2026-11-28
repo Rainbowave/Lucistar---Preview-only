@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { authService } from '../services/authService';
+import { getShatterAvatar } from '../utils/shatterMedia';
 
 // Identity Config matching Register.tsx for consistent coloring (Sexuality Flags)
 const IDENTITY_CONFIG: Record<string, { gradient: string, tags: string[], description: string }> = {
@@ -25,19 +26,19 @@ const IDENTITIES = Object.keys(IDENTITY_CONFIG);
 
 // Mock Followers
 const MOCK_FOLLOWERS = [
-    { id: '1', username: 'Sarah_Noir', avatar: 'https://picsum.photos/100/100?random=1', isSelected: false },
-    { id: '2', username: 'GamerPro', avatar: 'https://picsum.photos/100/100?random=2', isSelected: false },
-    { id: '3', username: 'Velvet_Vixen', avatar: 'https://picsum.photos/100/100?random=3', isSelected: false },
-    { id: '4', username: 'Neon_Rider', avatar: 'https://picsum.photos/100/100?random=4', isSelected: false },
+    { id: '1', username: 'Sarah_Noir', avatar: getShatterAvatar('cc_1'), isSelected: false },
+    { id: '2', username: 'GamerPro', avatar: getShatterAvatar('cc_2'), isSelected: false },
+    { id: '3', username: 'Velvet_Vixen', avatar: getShatterAvatar('cc_3'), isSelected: false },
+    { id: '4', username: 'Neon_Rider', avatar: getShatterAvatar('cc_4'), isSelected: false },
 ];
 
 // Mock Nearby
 const MOCK_NEARBY = [
-    { id: 'n1', username: 'Local_Artist', avatar: 'https://picsum.photos/100/100?random=n1', distance: '0.5km' },
-    { id: 'n2', username: 'Gym_Rat_99', avatar: 'https://picsum.photos/100/100?random=n2', distance: '1.2km' },
-    { id: 'n3', username: 'CoffeeLover', avatar: 'https://picsum.photos/100/100?random=n3', distance: '2.0km' },
-    { id: 'n4', username: 'City_Walker', avatar: 'https://picsum.photos/100/100?random=n4', distance: '3.5km' },
-    { id: 'n5', username: 'Night_Owl', avatar: 'https://picsum.photos/100/100?random=n5', distance: '8.0km' },
+    { id: 'n1', username: 'Local_Artist', avatar: getShatterAvatar('cc_n1'), distance: '0.5km' },
+    { id: 'n2', username: 'Gym_Rat_99', avatar: getShatterAvatar('cc_n2'), distance: '1.2km' },
+    { id: 'n3', username: 'CoffeeLover', avatar: getShatterAvatar('cc_n3'), distance: '2.0km' },
+    { id: 'n4', username: 'City_Walker', avatar: getShatterAvatar('cc_n4'), distance: '3.5km' },
+    { id: 'n5', username: 'Night_Owl', avatar: getShatterAvatar('cc_n5'), distance: '8.0km' },
 ];
 
 export default function CreateCircle() {
@@ -64,11 +65,12 @@ export default function CreateCircle() {
     const [searchRadius, setSearchRadius] = useState(10); // km
     
     const [isPublishing, setIsPublishing] = useState(false);
+    const [publishError, setPublishError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Derived Visuals based on Primary Identity
     const primaryIdentity = identities[0] || 'All Welcome';
-    const activeGradient = IDENTITY_CONFIG[primaryIdentity]?.gradient || 'from-brand-500 to-purple-600';
+    const activeGradient = IDENTITY_CONFIG[primaryIdentity]?.gradient || 'from-pink-500 to-rose-500';
     const suggestedTags = IDENTITY_CONFIG[primaryIdentity]?.tags || [];
 
     const handleCoverSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,13 +95,10 @@ export default function CreateCircle() {
 
     const toggleIdentity = (id: string) => {
         if (identities.includes(id)) {
-            // Prevent removing the last identity
             if (identities.length > 1) {
                 setIdentities(prev => prev.filter(i => i !== id));
             }
         } else {
-            // Remove 'All Welcome' if specific identities selected, or vice versa if needed
-            // For now, allow mixing
             setIdentities(prev => [...prev, id]);
         }
     };
@@ -114,22 +113,21 @@ export default function CreateCircle() {
 
     const handlePublish = async () => {
         if (!title || !description) return;
-        
+        setPublishError(null);
         setIsPublishing(true);
         try {
-            await new Promise(r => setTimeout(r, 1500));
-            // In real app: upload cover, send data to API
+            await new Promise(r => setTimeout(r, 800));
             await api.post('/groups/create', {
                 title,
                 description,
-                identities: identities, // Send array
+                identities: identities,
                 tags,
                 invites: selectedInvites,
                 owner: currentUser?.id
             });
             navigate('/intimacy');
         } catch (e) {
-            alert('Failed to create circle');
+            setPublishError('Failed to create circle. Please review your details and try again.');
         } finally {
             setIsPublishing(false);
         }
@@ -142,22 +140,22 @@ export default function CreateCircle() {
     const filteredUsers = displayedUsers.filter(u => u.username.toLowerCase().includes(inviteSearch.toLowerCase()));
 
     return (
-        <div className="min-h-screen bg-dark-900 pb-20">
+        <div className="min-h-screen bg-[#151820] pb-20">
             {/* Header */}
-            <div className="sticky top-0 z-40 bg-dark-950/90 backdrop-blur-xl border-b border-white/5 px-6 py-4 flex items-center justify-between">
+            <div className="sticky top-0 z-40 bg-[#181b23]/95 backdrop-blur-xl border-b border-white/5 px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <button onClick={() => navigate(-1)} className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors">
                         <ArrowLeft size={20} />
                     </button>
                     <div>
                         <h1 className="text-xl font-black text-white uppercase tracking-tighter">Establish Circle</h1>
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Create a new sanctuary node</p>
+                        <p className="text-[10px] text-pink-300/75 font-bold uppercase tracking-widest">Create a new intimacy sanctuary</p>
                     </div>
                 </div>
                 <button 
                     onClick={handlePublish}
                     disabled={isPublishing || !title}
-                    className={`bg-gradient-to-r ${activeGradient} hover:opacity-90 disabled:opacity-50 text-white font-black py-2.5 px-6 rounded-lg text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg transition-all`}
+                    className={`bg-gradient-to-r ${activeGradient} hover:opacity-90 disabled:opacity-50 text-white font-black py-2.5 px-6 rounded-lg text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg transition-all whitespace-nowrap`}
                 >
                     {isPublishing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                     Initialize
@@ -165,14 +163,18 @@ export default function CreateCircle() {
             </div>
 
             <div className="max-w-[1400px] mx-auto p-6 md:p-10 space-y-8">
+                {publishError && (
+                  <div className="rounded-lg bg-pink-500/15 px-4 py-3 text-xs font-bold text-pink-200 flex items-center justify-between">
+                    <span>{publishError}</span>
+                    <button type="button" onClick={() => setPublishError(null)} className="text-pink-300 hover:text-white"><X size={14} /></button>
+                  </div>
+                )}
                 
                 {/* ROW 1: Visual (Left) & Core Details (Right) */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     
                     {/* Visual Identity - Col 1 */}
-                    <div className="lg:col-span-1 bg-dark-800 border border-white/5 rounded-2xl p-6 shadow-xl h-full flex flex-col relative overflow-hidden group">
-                        {/* Dynamic Background Glow based on Identity */}
-                        <div className={`absolute top-0 right-0 w-full h-1 bg-gradient-to-r ${activeGradient}`}></div>
+                    <div className="lg:col-span-1 bg-[#1a1e28] border border-white/5 rounded-2xl p-6 shadow-xl h-full flex flex-col relative overflow-hidden group">
                         
                         <h3 className="text-sm font-black text-white uppercase tracking-widest mb-6 flex items-center gap-2">
                             <Camera size={16} className="text-white opacity-50" /> Circle Visual
@@ -203,30 +205,29 @@ export default function CreateCircle() {
                     </div>
 
                     {/* Core Details - Col 2 & 3 */}
-                    <div className="lg:col-span-2 bg-dark-800 border border-white/5 rounded-2xl p-6 shadow-xl h-full relative overflow-hidden">
-                        <div className={`absolute top-0 left-0 w-1 h-full bg-gradient-to-b ${activeGradient}`}></div>
+                    <div className="lg:col-span-2 bg-[#1a1e28] border border-white/5 rounded-2xl p-6 shadow-xl h-full relative overflow-hidden">
                         <h3 className="text-sm font-black text-white uppercase tracking-widest mb-6 flex items-center gap-2">
-                            <Users size={16} className="text-white opacity-50" /> Core Details
+                            <Users size={16} className="text-pink-400" /> Core Details
                         </h3>
                         
                         <div className="space-y-6">
                             <div>
-                                <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Circle Name</label>
+                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Circle Name</label>
                                 <input 
                                     type="text" 
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
                                     placeholder="e.g. Neon Nights Collective" 
-                                    className="w-full bg-dark-900 border border-white/10 rounded-xl px-5 py-4 text-white font-bold focus:border-white/30 outline-none transition-all placeholder:text-gray-700"
+                                    className="w-full bg-[#232836] border border-white/10 rounded-xl px-5 py-4 text-white font-bold focus:border-pink-400 outline-none transition-all placeholder:text-gray-600"
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Manifesto / Description</label>
+                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Manifesto / Description</label>
                                 <textarea 
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     placeholder="Describe the vibe, rules, and purpose..." 
-                                    className="w-full bg-dark-900 border border-white/10 rounded-xl px-5 py-4 text-white font-medium focus:border-white/30 outline-none transition-all placeholder:text-gray-700 min-h-[160px] resize-none"
+                                    className="w-full bg-[#232836] border border-white/10 rounded-xl px-5 py-4 text-white font-medium focus:border-pink-400 outline-none transition-all placeholder:text-gray-600 min-h-[160px] resize-none"
                                 />
                             </div>
                         </div>
@@ -237,27 +238,26 @@ export default function CreateCircle() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     
                     {/* Identity - Multi Select */}
-                    <div className="bg-dark-800 border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-                         <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${activeGradient}`}></div>
+                    <div className="bg-[#1a1e28] border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
                         <h3 className="text-sm font-black text-white uppercase tracking-widest mb-6 flex items-center gap-2">
-                            <ShieldCheck size={16} className="text-white opacity-50" /> Community Identity
+                            <ShieldCheck size={16} className="text-pink-400" /> Community Identity
                         </h3>
                         
                         <div className="mb-2">
-                            <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-4 ml-1">Select all that apply</label>
+                            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4 ml-1">Select all that apply</label>
                             <div className="flex flex-wrap gap-2">
                                 {IDENTITIES.map(id => {
                                     const isActive = identities.includes(id);
-                                    const gradient = IDENTITY_CONFIG[id]?.gradient || 'from-gray-500 to-gray-600';
+                                    const gradient = IDENTITY_CONFIG[id]?.gradient || 'from-pink-500 to-rose-500';
                                     
                                     return (
                                         <button
                                             key={id}
                                             onClick={() => toggleIdentity(id)}
-                                            className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-all relative overflow-hidden group ${
+                                            className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all relative overflow-hidden group ${
                                                 isActive
-                                                ? 'border-transparent text-white shadow-lg scale-105' 
-                                                : 'bg-dark-900 border-white/5 text-gray-500 hover:text-white hover:border-white/20'
+                                                ? 'text-white shadow-lg scale-105' 
+                                                : 'bg-[#232836] text-gray-400 hover:text-white'
                                             }`}
                                         >
                                             {isActive && <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-100 z-0`}></div>}
@@ -273,24 +273,23 @@ export default function CreateCircle() {
                     </div>
 
                     {/* Discovery Tags */}
-                    <div className="bg-dark-800 border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-                        <div className={`absolute top-0 right-0 w-1 h-full bg-gradient-to-b ${activeGradient}`}></div>
+                    <div className="bg-[#1a1e28] border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
                         <h3 className="text-sm font-black text-white uppercase tracking-widest mb-4 flex items-center gap-2">
-                            <Hash size={16} className="text-white opacity-50" /> Discovery Tags
+                            <Hash size={16} className="text-pink-400" /> Discovery Tags
                         </h3>
                         
                         {/* Suggested Tags based on Primary Identity */}
                         {suggestedTags.length > 0 && (
-                            <div className="mb-4 bg-dark-900/50 p-3 rounded-xl border border-white/5">
-                                <span className="text-[9px] font-bold text-gray-500 uppercase tracking-widest mb-2 block flex items-center gap-1">
-                                    <Sparkles size={10} className="text-yellow-500"/> Suggested for {primaryIdentity}
+                            <div className="mb-4 bg-[#232836]/70 p-3 rounded-xl">
+                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2 block flex items-center gap-1">
+                                    <Sparkles size={10} className="text-pink-400"/> Suggested for {primaryIdentity}
                                 </span>
                                 <div className="flex flex-wrap gap-2">
                                     {suggestedTags.map(st => (
                                         <button 
                                             key={st} 
                                             onClick={() => handleAddTag(st)}
-                                            className="flex items-center gap-1 px-3 py-1.5 bg-dark-800 hover:bg-white/10 rounded-lg text-[9px] font-bold text-gray-300 hover:text-white transition-colors border border-white/10"
+                                            className="flex items-center gap-1 px-3 py-1.5 bg-[#1a1e28] hover:bg-pink-500/20 rounded-lg text-[9px] font-bold text-gray-200 hover:text-white transition-colors"
                                         >
                                             + {st}
                                         </button>
@@ -306,24 +305,23 @@ export default function CreateCircle() {
                                 onChange={(e) => setTagInput(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleAddTag()}
                                 placeholder="Add custom keywords..." 
-                                className="w-full bg-dark-900 border border-white/10 rounded-lg px-3 py-3 text-sm text-white focus:border-white/30 outline-none placeholder:text-gray-700"
+                                className="w-full bg-[#232836] border border-white/10 rounded-lg px-3 py-3 text-sm text-white focus:border-pink-400 outline-none placeholder:text-gray-600"
                             />
-                            <button onClick={() => handleAddTag()} className="absolute right-2 top-2 p-1 bg-dark-800 rounded text-gray-400 hover:text-white"><Plus size={16}/></button>
+                            <button onClick={() => handleAddTag()} className="absolute right-2 top-2 p-1 bg-[#1a1e28] rounded text-pink-300 hover:text-white"><Plus size={16}/></button>
                         </div>
                         <div className="flex flex-wrap gap-2 min-h-[50px]">
                             {tags.map(t => (
-                                <span key={t} className="px-3 py-1.5 bg-dark-900 rounded-md text-[10px] font-bold text-gray-300 uppercase flex items-center gap-2 border border-white/5">
-                                    {t} <button onClick={() => handleRemoveTag(t)}><X size={10} className="hover:text-red-500"/></button>
+                                <span key={t} className="px-3 py-1.5 bg-[#232836] rounded-md text-[10px] font-bold text-gray-200 uppercase flex items-center gap-2">
+                                    {t} <button onClick={() => handleRemoveTag(t)}><X size={10} className="hover:text-pink-400"/></button>
                                 </span>
                             ))}
-                            {tags.length === 0 && <span className="text-[10px] text-gray-600 p-1">No tags added yet.</span>}
+                            {tags.length === 0 && <span className="text-[10px] text-gray-500 p-1">No tags added yet.</span>}
                         </div>
                     </div>
                 </div>
 
                 {/* ROW 3: Invite System */}
-                <div className="bg-dark-800 border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-                    <div className={`absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r ${activeGradient}`}></div>
+                <div className="bg-[#1a1e28] border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
                     
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                         <h3 className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">

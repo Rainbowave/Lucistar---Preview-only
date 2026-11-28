@@ -13,6 +13,7 @@ import { TipModal } from '../components/TipModal';
 import { CommentsModal } from '../components/comments/CommentsModal';
 import { api } from '../services/api';
 import { MasonryGrid } from '../components/MasonryGrid';
+import { getShatterAvatar, getShatterImage } from '../utils/shatterMedia';
 
 // Hub Card Component
 const HubCard: React.FC<{ title: string, image: string, onClick?: () => void }> = ({ title, image, onClick }) => (
@@ -72,11 +73,11 @@ export default function StarResources() {
                         "Building a Loyal Fanbase",
                         "Streaming Setup Guide 2025"
                     ][i % 5] + ` - Vol. ${i+1}`,
-                    thumbnailUrl: `https://picsum.photos/600/${[400, 500, 350][i % 3]}?random=res_${i}`,
+                    thumbnailUrl: getShatterImage(`res_${i}`),
                     category: ['Design', 'Growth', 'Tech', 'Inspiration', 'Business'][i % 5],
                     user: { 
                         username: `Author_${i}`, 
-                        avatar: `https://picsum.photos/100/100?random=a_${i}`,
+                        avatar: getShatterAvatar(`a_${i}`),
                         displayName: `Expert ${i}`
                     },
                     userId: `u_${i}`,
@@ -122,16 +123,16 @@ export default function StarResources() {
 
     // Category Hubs
     const HUBS = [
-        { title: "All Knowledge", image: "https://picsum.photos/400/300?random=kb1", filter: 'All' },
-        { title: "Design", image: "https://picsum.photos/400/300?random=kb2", filter: 'Design' },
-        { title: "Growth", image: "https://picsum.photos/400/300?random=kb3", filter: 'Growth' },
-        { title: "Tech", image: "https://picsum.photos/400/300?random=kb4", filter: 'Tech' },
-        { title: "Business", image: "https://picsum.photos/400/300?random=kb5", filter: 'Business' },
-        { title: "Inspiration", image: "https://picsum.photos/400/300?random=kb6", filter: 'Inspiration' },
-        { title: "Events", image: "https://picsum.photos/400/300?random=kb7", filter: 'Events' },
-        { title: "Community", image: "https://picsum.photos/400/300?random=kb8", filter: 'Community' },
-        { title: "Tutorials", image: "https://picsum.photos/400/300?random=kb9", filter: 'Tutorials' },
-        { title: "Safety", image: "https://picsum.photos/400/300?random=kb10", filter: 'Safety' },
+        { title: "All Knowledge", image: getShatterImage('kb1'), filter: 'All' },
+        { title: "Design", image: getShatterImage('kb2'), filter: 'Design' },
+        { title: "Growth", image: getShatterImage('kb3'), filter: 'Growth' },
+        { title: "Tech", image: getShatterImage('kb4'), filter: 'Tech' },
+        { title: "Business", image: getShatterImage('kb5'), filter: 'Business' },
+        { title: "Inspiration", image: getShatterImage('kb6'), filter: 'Inspiration' },
+        { title: "Events", image: getShatterImage('kb7'), filter: 'Events' },
+        { title: "Community", image: getShatterImage('kb8'), filter: 'Community' },
+        { title: "Tutorials", image: getShatterImage('kb9'), filter: 'Tutorials' },
+        { title: "Safety", image: getShatterImage('kb10'), filter: 'Safety' },
     ];
 
     const displayedHubs = isHubsExpanded ? HUBS : HUBS.slice(0, 5);

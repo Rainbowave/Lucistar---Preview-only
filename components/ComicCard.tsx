@@ -2,6 +2,7 @@
 import React from 'react';
 import { BookOpen, Heart, MessageCircle, Star, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getShatterAvatar, getShatterImage, resolveSafeAvatarUrl, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface ComicCardProps {
     id: number | string;
@@ -25,7 +26,8 @@ export const ComicCard: React.FC<ComicCardProps> = ({
     id, title, coverUrl, user, likes, comments, episodes = 1, rating = 5.0, timestamp, onTip, onCommentClick 
 }) => {
     const navigate = useNavigate();
-    const avatarUrl = user?.avatar || 'https://picsum.photos/50/50?random=user';
+    const avatarUrl = resolveSafeAvatarUrl(user?.avatar, user?.username || id);
+    const safeCover = resolveSafeMediaUrl(coverUrl, `comic_${id}`);
     const username = user?.username || 'User';
 
     return (
@@ -34,7 +36,7 @@ export const ComicCard: React.FC<ComicCardProps> = ({
                 
                 {/* Cover Image (Portrait) */}
                 <div className="w-full sm:w-48 shrink-0 relative overflow-hidden bg-dark-900">
-                    <img src={coverUrl} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt={title} />
+                    <img src={safeCover} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getShatterImage(`comic_${id}`); }} referrerPolicy="no-referrer" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt={title} />
                     <div className="absolute top-2 left-2 bg-brand-600 text-white text-[9px] font-black px-2 py-0.5 rounded shadow-lg uppercase tracking-widest">
                         Comic
                     </div>
@@ -44,7 +46,7 @@ export const ComicCard: React.FC<ComicCardProps> = ({
                 <div className="flex-1 p-5 flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-3">
-                            <img src={avatarUrl} className="w-6 h-6 rounded-full object-cover" alt={username} />
+                            <img src={avatarUrl} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getShatterAvatar(username); }} referrerPolicy="no-referrer" className="w-6 h-6 rounded-full object-cover" alt={username} />
                             <span className="text-xs font-bold text-gray-300">@{username}</span>
                             {user?.isVerified && <ShieldCheck size={12} className="text-blue-500" />}
                             <span className="text-[10px] text-gray-600 ml-auto">{timestamp}</span>

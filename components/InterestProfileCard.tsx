@@ -256,7 +256,7 @@ export const InterestProfileCard: React.FC<InterestProfileCardProps> = ({ user, 
 
   return (
       <div 
-        className="bg-dark-850 border border-[#fc8347]/30 rounded-[5px] p-6 shadow-xl relative group transition-all duration-300 min-h-[300px] h-full"
+        className="bg-dark-850 border border-[#fb8a55]/30 rounded-[5px] p-6 shadow-xl relative group transition-all duration-300 min-h-[300px] h-full"
       >
         {/* Resizer Handles */}
         <div className="absolute inset-0 pointer-events-none z-50">

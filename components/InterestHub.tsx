@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Shuffle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 export interface Interest {
     id: string;
@@ -68,7 +69,11 @@ export const InterestHub: React.FC<InterestHubProps> = ({ items, onSelect, activ
                     }`}
                 >
                     <img 
-                        src={item.image || `https://picsum.photos/400/300?random=${item.id || item.title}`} 
+                        src={resolveSafeMediaUrl(item.image, item.id || item.title)} 
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = getShatterImage(item.id || item.title);
+                        }}
                         alt={item.title}
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100"
                         referrerPolicy="no-referrer"

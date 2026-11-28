@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { MessageCircle, Heart, X, Send, MessageSquare, Search, User } from 'lucide-react';
+import { getShatterAvatar } from '../utils/shatterMedia';
 
 // Mock data
 const mockUsers = [
-  { id: '1', name: 'Sarah Noir', avatar: 'https://picsum.photos/100/100?random=m1', type: 'message', lastMessage: 'Hey! How are you?' },
-  { id: '2', name: 'Neon Rider', avatar: 'https://picsum.photos/100/100?random=m2', type: 'message', lastMessage: 'See you later!' },
-  { id: '3', name: 'Velvet Circle', avatar: 'https://picsum.photos/100/100?random=i1', type: 'intimacy', lastMessage: 'Thinking of you...' },
-  { id: '4', name: 'Gamer Pro', avatar: 'https://picsum.photos/100/100?random=m3', type: 'message', lastMessage: 'GG!' },
-  { id: '5', name: 'Cosplay Hub', avatar: 'https://picsum.photos/100/100?random=i2', type: 'intimacy', lastMessage: 'Ready for the show?' },
+  { id: '1', name: 'Sarah Noir', avatar: getShatterAvatar('sb_m1'), type: 'message', lastMessage: 'Hey! How are you?' },
+  { id: '2', name: 'Neon Rider', avatar: getShatterAvatar('sb_m2'), type: 'message', lastMessage: 'See you later!' },
+  { id: '3', name: 'Velvet Circle', avatar: getShatterAvatar('sb_i1'), type: 'intimacy', lastMessage: 'Thinking of you...' },
+  { id: '4', name: 'Gamer Pro', avatar: getShatterAvatar('sb_m3'), type: 'message', lastMessage: 'GG!' },
+  { id: '5', name: 'Cosplay Hub', avatar: getShatterAvatar('sb_i2'), type: 'intimacy', lastMessage: 'Ready for the show?' },
 ];
 
 export const ChatSidebar = () => {

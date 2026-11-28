@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { db } from '../../services/db';
 import { seoService } from '../../services/seoService';
+import { getShatterAvatar } from '../../utils/shatterMedia';
 
 const Toggle = ({ checked, onChange, label, desc, disabled, activeColor = 'bg-brand-600' }: any) => (
     <div className={`flex items-center justify-between py-4 border-b border-dark-700 last:border-0 ${disabled ? 'opacity-60' : ''}`}>
@@ -356,7 +357,7 @@ export default function AdminSiteSettings() {
                 id: `mod_${i}`,
                 displayName: `Moderator ${i+1}`,
                 role: 'moderator',
-                avatarUrl: `https://picsum.photos/100/100?random=mod_${i}`
+                avatarUrl: getShatterAvatar(`mod_${i}`)
             }));
             setDisplayMods(mods);
         };

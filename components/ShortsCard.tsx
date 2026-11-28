@@ -2,6 +2,7 @@
 import React, { useRef, useState } from 'react';
 import { Play, Heart, MessageCircle, Send, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getShatterAvatar, resolveSafeAvatarUrl, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface ShortsCardProps {
     id: number | string;
@@ -24,7 +25,7 @@ export const ShortsCard: React.FC<ShortsCardProps> = ({
     const [isHovered, setIsHovered] = useState(false);
 
     const handleNavigate = () => {
-        navigate('/shorts');
+        navigate('/videos?mode=shorts');
     };
 
     const handleMouseEnter = () => {
@@ -42,7 +43,8 @@ export const ShortsCard: React.FC<ShortsCardProps> = ({
         }
     };
 
-    const avatarUrl = user?.avatar || 'https://picsum.photos/50/50?random=user';
+    const avatarUrl = resolveSafeAvatarUrl(user?.avatar, user?.username || id);
+    const safePoster = resolveSafeMediaUrl(thumbnailUrl, `short_${id}`);
     const username = user?.username || 'User';
 
     return (
@@ -56,7 +58,7 @@ export const ShortsCard: React.FC<ShortsCardProps> = ({
                 <video 
                     ref={videoRef}
                     src={videoUrl || "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"}
-                    poster={thumbnailUrl}
+                    poster={safePoster}
                     className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
                     loop
                     muted
@@ -84,7 +86,7 @@ export const ShortsCard: React.FC<ShortsCardProps> = ({
                 <div className="absolute bottom-0 left-0 right-0 p-6 z-20 flex flex-col justify-end">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-brand-500 to-purple-600">
-                            <img src={avatarUrl} className="w-full h-full rounded-full border-2 border-black object-cover" alt={username} />
+                            <img src={avatarUrl} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getShatterAvatar(username); }} referrerPolicy="no-referrer" className="w-full h-full rounded-full border-2 border-black object-cover" alt={username} />
                         </div>
                         <div>
                             <h4 className="text-sm font-black text-white uppercase tracking-wider leading-none mb-1">@{username}</h4>

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { DiscussionSection } from './DiscussionSection';
+import { resolveSafeAvatarUrl } from '../../utils/shatterMedia';
 
 interface CommentsModalProps {
     isOpen: boolean;
@@ -40,7 +41,7 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({ isOpen, onClose, p
                             user: c.user,
                             text: c.text,
                             time: c.time,
-                            avatar: c.avatar || `https://picsum.photos/50/50?random=${c.user}`,
+                            avatar: resolveSafeAvatarUrl(c.avatar, c.user || c.id),
                             score: c.score || Math.floor(Math.random() * 50)
                         }));
                         setComments(mapped);

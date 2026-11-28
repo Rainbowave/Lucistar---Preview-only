@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { X, TrendingUp, Users, Target, CreditCard, CheckCircle, BarChart, Calendar, Coins, Hash, Image as ImageIcon, Check, Search, ChevronDown, Video, BookOpen, ShoppingBag, Eye } from 'lucide-react';
 import { db } from '../services/db';
 import { authService } from '../services/authService';
+import { SHATTER_IMAGES } from '../utils/shatterMedia';
 
 interface PromoteModalProps {
   isOpen: boolean;
@@ -38,17 +39,17 @@ export const PromoteModal: React.FC<PromoteModalProps> = ({ isOpen, onClose, mod
   // Mock Content Database (In reality, fetch from db.getUserPosts)
   const myContent = {
       photo: [
-          { id: 'p1', title: 'Summer Vibes ☀️', image: 'https://picsum.photos/200/200?random=101' },
-          { id: 'p2', title: 'City Lights 🌃', image: 'https://picsum.photos/200/200?random=102' },
+          { id: 'p1', title: 'Summer Vibes ☀️', image: SHATTER_IMAGES.portrait },
+          { id: 'p2', title: 'City Lights 🌃', image: SHATTER_IMAGES.city },
       ],
       short: [
-          { id: 's1', title: 'Epic Fail 😂', image: 'https://picsum.photos/200/200?random=201' },
+          { id: 's1', title: 'Epic Fail 😂', image: SHATTER_IMAGES.creative },
       ],
       comic: [
-          { id: 'c1', title: 'Hero Origin Ep.1', image: 'https://picsum.photos/200/200?random=301' },
+          { id: 'c1', title: 'Hero Origin Ep.1', image: SHATTER_IMAGES.comic },
       ],
       product: [
-          { id: 'm1', title: 'Limited Hoodie', image: 'https://picsum.photos/200/200?random=401' },
+          { id: 'm1', title: 'Limited Hoodie', image: SHATTER_IMAGES.collectible },
       ]
   };
 

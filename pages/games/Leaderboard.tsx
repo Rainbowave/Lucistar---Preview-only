@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Trophy, Crown, Medal, User } from 'lucide-react';
+import { getShatterAvatar } from '../../utils/shatterMedia';
 
 const LeaderboardRow = ({ rank, name, score, avatar, change }: any) => {
     let rankDisplay;
@@ -60,12 +61,12 @@ export default function Leaderboard() {
             </div>
 
             <div className="space-y-1">
-                <LeaderboardRow rank={1} name="CyberNinja" score={154200} avatar="https://picsum.photos/100/100?random=90" change={12} />
-                <LeaderboardRow rank={2} name="PixelQueen" score={142100} avatar="https://picsum.photos/100/100?random=91" change={5} />
-                <LeaderboardRow rank={3} name="GlitchMaster" score={138900} avatar="https://picsum.photos/100/100?random=92" change={-2} />
-                <LeaderboardRow rank={4} name="RetroGamer" score={112000} avatar="https://picsum.photos/100/100?random=93" change={8} />
-                <LeaderboardRow rank={5} name="NeonDrifter" score={98500} avatar="https://picsum.photos/100/100?random=94" change={1} />
-                <LeaderboardRow rank={6} name="StarLord" score={87200} avatar="https://picsum.photos/100/100?random=95" change={-5} />
+                <LeaderboardRow rank={1} name="CyberNinja" score={154200} avatar={getShatterAvatar('lb_90')} change={12} />
+                <LeaderboardRow rank={2} name="PixelQueen" score={142100} avatar={getShatterAvatar('lb_91')} change={5} />
+                <LeaderboardRow rank={3} name="GlitchMaster" score={138900} avatar={getShatterAvatar('lb_92')} change={-2} />
+                <LeaderboardRow rank={4} name="RetroGamer" score={112000} avatar={getShatterAvatar('lb_93')} change={8} />
+                <LeaderboardRow rank={5} name="NeonDrifter" score={98500} avatar={getShatterAvatar('lb_94')} change={1} />
+                <LeaderboardRow rank={6} name="StarLord" score={87200} avatar={getShatterAvatar('lb_95')} change={-5} />
             </div>
         </div>
     );

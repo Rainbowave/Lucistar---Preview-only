@@ -10,12 +10,18 @@ import { CommentsModal } from '../components/comments/CommentsModal';
 import { authService } from '../services/authService';
 import { MasonryGrid } from '../components/MasonryGrid';
 import { InterestHub, Interest } from '../components/InterestHub';
+import { SectionBannerWithTrendingCards } from '../components/SectionBannerWithTrendingCards';
+import { SHATTER_IMAGES, getShatterAvatar, getShatterImage } from '../utils/shatterMedia';
+import { filterByMultiTagsAndQuery, toggleTagSelection } from '../utils/tagFilter';
 
-const PHOTO_FILTERS = ['All', 'Trending', 'Newest', 'Portrait', 'Landscape', 'Abstract', 'Urban', 'Nature', 'Fashion', 'Editorial', 'B&W', 'Macro', 'Film', 'Digital'];
+const PHOTO_FILTERS = ['All', 'Portrait', 'Landscape', 'Abstract', 'Urban', 'Nature', 'Fashion', 'Editorial', 'B&W', 'Macro', 'Film', 'Digital'];
 
 export default function Photos() {
+    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const [activeFilter, setActiveFilter] = useState('All');
+    const [includedTags, setIncludedTags] = useState<string[]>([]);
+    const [excludedTags, setExcludedTags] = useState<string[]>([]);
     
     const [rawPhotos, setRawPhotos] = useState<any[]>([]);
     const [trends, setTrends] = useState<any[]>([]);
@@ -28,7 +34,6 @@ export default function Photos() {
 
     const [searchQuery, setSearchQuery] = useState('');
     const [findInterestActive, setFindInterestActive] = useState(false);
-    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
     const currentUser = authService.getCurrentUser();
     const isAdultMode = currentUser?.contentPreference === 'adult';
@@ -40,19 +45,15 @@ export default function Photos() {
                 await new Promise(r => setTimeout(r, 800));
 
                 const generatedPhotos: any[] = Array.from({ length: 40 }).map((_, i) => {
-                    const heights = [400, 500, 600, 800, 350, 450, 700];
-                    const height = heights[i % heights.length];
-                    const width = 600;
-                    
                     return {
                         id: `gen_photo_${i}`,
-                        title: `Photo ${i + 1}`,
-                        thumbnailUrl: `https://picsum.photos/${width}/${height}?random=${i + 500}`,
+                        title: `Shatter Series #${i + 1}`,
+                        thumbnailUrl: getShatterImage(i),
                         userId: `u_${(i % 10) + 1}`,
-                        user: { username: `Creator_${(i % 10) + 1}`, avatar: `https://picsum.photos/100/100?random=${(i % 10) + 500}` },
+                        user: { username: `Creator_${(i % 10) + 1}`, avatar: getShatterAvatar(i) },
                         isPromoted: false, 
                         type: 'PHOTO',
-                        category: ['Portrait', 'Landscape', 'Abstract', 'Urban', 'Nature', 'Fashion'][i % 6],
+                        category: ['Portrait', 'Landscape', 'Abstract', 'Urban', 'Nature', 'Fashion', 'Editorial', 'B&W', 'Macro', 'Film', 'Digital'][i % 11],
                         isAdult: isAdultMode,
                         content: i % 3 === 0 ? "A stunning visual piece" : "Abstract concepts in light"
                     };
@@ -85,12 +86,28 @@ export default function Photos() {
         loadPhotos();
     }, [isAdultMode]);
 
+    const handleToggleInclude = (tagId: string) => {
+        const { nextList, nextOther } = toggleTagSelection(includedTags, excludedTags, tagId);
+        setIncludedTags(nextList);
+        setExcludedTags(nextOther);
+        setActiveFilter(nextList.length === 0 && nextOther.length === 0 ? 'All' : '');
+    };
+
+    const handleToggleExclude = (tagId: string) => {
+        const { nextList, nextOther } = toggleTagSelection(excludedTags, includedTags, tagId);
+        setExcludedTags(nextList);
+        setIncludedTags(nextOther);
+        setActiveFilter(nextList.length === 0 && nextOther.length === 0 ? 'All' : '');
+    };
+
+    const handleClearTags = () => {
+        setIncludedTags([]);
+        setExcludedTags([]);
+        setActiveFilter('All');
+    };
+
     const photos = useMemo(() => {
-        let filtered = rawPhotos;
-        
-        if (activeFilter !== 'All') {
-            filtered = filtered.filter(p => p.category === activeFilter || p.type === 'AD');
-        }
+        let filtered = filterByMultiTagsAndQuery(rawPhotos, includedTags, excludedTags, searchQuery);
         
         if (findInterestActive && currentUser) {
             const userLikes = currentUser.interestProfile?.likes || ['Photography', 'Art', 'Nature'];
@@ -104,40 +121,22 @@ export default function Photos() {
         }
         
         return filtered;
-    }, [rawPhotos, activeFilter, findInterestActive, currentUser]);
+    }, [rawPhotos, includedTags, excludedTags, searchQuery, findInterestActive, currentUser]);
 
     return (
-        <div className="flex flex-col min-h-screen bg-dark-850">
+        <div className="flex flex-col min-h-screen bg-dark-850 border-x border-white/5 p-4 md:p-6">
             <TipModal isOpen={tipModalOpen} onClose={() => setTipModalOpen(false)} creatorName={`Creator ${selectedPostId}`} />
             <CommentsModal isOpen={commentsModalOpen} onClose={() => setCommentsModalOpen(false)} postId={selectedPostId || 0} />
 
             <div className="flex-1 min-w-0 flex flex-col relative">
-                <ContentHeader 
-                    title="Photos"
-                    icon={Camera}
-                    stats={[
-                        { label: 'Total Photos', value: '12.4K' },
-                        { label: 'Daily Uploads', value: '850+' }
-                    ]}
-                    userStats={[
-                        { label: 'My Photos', value: '156' },
-                        { label: 'Reach', value: '45.2K', color: 'text-brand-500' }
-                    ]}
-                    tags={PHOTO_FILTERS.map(f => ({ id: f, label: f, count: Math.floor(Math.random() * 500).toString() }))}
-                    activeTag={activeFilter}
-                    onTagClick={setActiveFilter}
-                    onAddTag={(label) => setSearchQuery(prev => prev ? `${prev} ${label}` : label)}
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    onFindInterest={() => setFindInterestActive(prev => !prev)}
-                    viewMode={viewMode}
-                    onViewModeChange={setViewMode}
-                    onCreateClick={() => {}}
-                    createLabel="Upload Photo"
-                    bgImage="https://picsum.photos/seed/photography/1920/1080?blur=10"
+                <SectionBannerWithTrendingCards 
+                    title="Photos & Visual Arts" 
+                    subtitle="Explore top-trending photographic captures and cyberpunk visual masterpieces."
+                    bannerImage={SHATTER_IMAGES.crystal}
+                    trendingItems={rawPhotos.slice(0, 3)}
                 />
 
-                <div className="p-4 md:p-10 pb-24">
+                <div className="p-4 md:p-6 pb-24">
                     {/* Interest Hub Removed as it's now in ContentHeader */}
 
                     {loading ? (

@@ -14,6 +14,7 @@ import { db } from '../../services/db';
 import { UserRole } from '../../types';
 import { authService } from '../../services/authService';
 import { UserCard } from '../../components/admin/UserCard';
+import { getShatterImage, getShatterAvatar, resolveSafeMediaUrl, resolveSafeAvatarUrl } from '../../utils/shatterMedia';
 
 // Mock Data Generators for Admin View
 const generateTransactions = () => Array.from({ length: 8 }).map((_, i) => ({
@@ -37,7 +38,7 @@ const generateUserContent = () => Array.from({ length: 6 }).map((_, i) => ({
     id: 500 + i,
     type: ['PHOTO', 'VIDEO', 'SHORT', 'COMIC'][i % 4],
     title: `User Upload #${i + 1}`,
-    thumbnail: `https://picsum.photos/300/200?random=${i + 500}`,
+    thumbnail: getShatterImage(i + 500),
     views: Math.floor(Math.random() * 5000),
     status: 'Public'
 }));
@@ -46,7 +47,7 @@ const generatePimpReferrals = () => Array.from({ length: 8 }).map((_, i) => ({
     id: `REF-${2000 + i}`,
     username: `recruit_${i + 1}`,
     displayName: `Recruit ${i + 1}`,
-    avatarUrl: `https://picsum.photos/seed/recruit${i}/200`,
+    avatarUrl: getShatterAvatar(`recruit${i}`),
     role: 'user',
     status: i % 3 === 0 ? 'suspended' : 'active',
     joinedAt: new Date(Date.now() - i * 86400000 * 5).toISOString(),
@@ -222,7 +223,7 @@ export default function AdminUserDetail() {
                     <div className="bg-dark-800 border border-white/5 rounded-2xl overflow-hidden shadow-xl relative group">
                         {/* Cover */}
                         <div className="h-32 bg-dark-900 relative">
-                             {user.backgroundUrl && <img src={user.backgroundUrl} className="w-full h-full object-cover opacity-50" alt="" />}
+                             <img src={resolveSafeMediaUrl(user.backgroundUrl, user.id)} referrerPolicy="no-referrer" className="w-full h-full object-cover opacity-50" alt="" />
                              <div className="absolute inset-0 bg-gradient-to-t from-dark-800 to-transparent"></div>
                         </div>
                         
@@ -230,7 +231,7 @@ export default function AdminUserDetail() {
                         <div className="px-6 pb-6 relative -mt-12">
                             <div className="flex justify-between items-end mb-4">
                                 <div className="w-24 h-24 rounded-2xl p-1 bg-dark-800 border border-white/5 shadow-2xl relative">
-                                    <img src={user.avatarUrl} className="w-full h-full rounded-xl object-cover" alt="" />
+                                    <img src={resolveSafeAvatarUrl(user.avatarUrl, user.id)} referrerPolicy="no-referrer" className="w-full h-full rounded-xl object-cover" alt="" />
                                     <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-dark-800 flex items-center justify-center ${user.status === 'active' ? 'bg-green-500' : 'bg-red-500'}`}>
                                         {user.status === 'active' ? <Check size={12} className="text-black" /> : <X size={12} className="text-white" />}
                                     </div>
@@ -375,7 +376,7 @@ export default function AdminUserDetail() {
                                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                         {userContent.map((item) => (
                                             <div key={item.id} className="group relative aspect-video bg-dark-900 rounded-xl overflow-hidden border border-white/5 cursor-pointer">
-                                                <img src={item.thumbnail} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all" alt="" />
+                                                <img src={resolveSafeMediaUrl(item.thumbnail, item.id)} referrerPolicy="no-referrer" className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all" alt="" />
                                                 <div className="absolute top-2 left-2 bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[8px] font-black text-white uppercase">
                                                     {item.type}
                                                 </div>

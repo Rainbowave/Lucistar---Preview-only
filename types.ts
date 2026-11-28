@@ -125,6 +125,7 @@ export interface User {
   coins?: number;
   walletBalance?: number;
   level?: number;
+  streakDays?: number;
   totalPoints?: number;
   neededPoints?: number;
   contentPreference?: 'dating' | 'adult';
@@ -150,6 +151,7 @@ export interface User {
   preferredPayoutMethod?: 'stripe' | 'nowpayments';
   payoutAddress?: string;
   interestProfile?: InterestProfile;
+  persona?: UserPersona;
   interests?: string[];
   pimpSettings?: {
     profitPercent: number;
@@ -159,6 +161,29 @@ export interface User {
       active: boolean;
     };
   };
+}
+
+export interface UserPersona {
+  name: string;
+  title: string;
+  archetype: string;
+  avatarUrl?: string;
+  expression: string;
+  hairstyle: string;
+  hairColor: string;
+  outfit: string;
+  auraColor: string;
+  roleDynamic: string;
+  bio: string;
+  catchphrase: string;
+  level?: number;
+  stats: {
+    charm: number;
+    creativity: number;
+    heatPower: number;
+    starlight: number;
+  };
+  badges: string[];
 }
 
 export interface LeaderboardMember {
@@ -215,4 +240,36 @@ export interface NavItem {
   label: string;
   path: string;
   icon: any; 
+}
+
+export type SauceFlavor = 'sauce' | 'secret';
+export type SauceVoteType = 'saucy' | 'sassy';
+export type SauceQuestionStatus = 'pending' | 'approved' | 'rejected';
+
+export interface SauceCharacterization {
+  label: string;
+  tier: 'certified_saucy' | 'saucy' | 'certified_sassy' | 'sassy' | 'balanced' | 'fresh_whisper';
+  dominant: 'saucy' | 'sassy' | 'balanced';
+  saucyPercent: number;
+  sassyPercent: number;
+  totalVotes: number;
+}
+
+export interface SauceQuestion {
+  id: string;
+  targetUserId: string;
+  targetUsername: string;
+  askerId: string;
+  askerName: string;
+  askerAvatar?: string;
+  isAnonymous: boolean;
+  question: string;
+  answer?: string;
+  status: SauceQuestionStatus;
+  flavor: SauceFlavor;
+  saucyVotes: number;
+  sassyVotes: number;
+  createdAt: number;
+  approvedAt?: number;
+  userVote?: SauceVoteType | null;
 }

@@ -11,6 +11,7 @@ import { api } from '../services/api';
 import { CartDrawer } from '../components/cart/CartDrawer';
 import { authService } from '../services/authService';
 import { db } from '../services/db';
+import { getShatterAvatar, getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface CollectionItem {
     id: number | string;
@@ -32,7 +33,7 @@ const ProductMasonryItem: React.FC<{ collection: CollectionItem, onAddToCart: (c
         return (
             <div onClick={() => window.open(collection.link || '#', '_blank')} className="break-inside-avoid mb-6 rounded-sm overflow-hidden border border-brand-500/20 bg-dark-800 relative group shadow-lg cursor-pointer">
                  <div className="absolute top-2 left-2 z-10 bg-white text-black text-[9px] font-black px-2 py-0.5 rounded-sm uppercase tracking-widest flex items-center gap-1 shadow-lg">
-                    <Megaphone size={10} /> SPONSORED
+                    <Megaphone size={10} /> FEATURED
                  </div>
                  <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 p-1.5 rounded-sm"><ExternalLink size={12} className="text-white"/></div>
                  <img src={collection.image} className="w-full h-auto object-cover opacity-80 group-hover:opacity-100 transition-all" alt="Ad" />
@@ -134,9 +135,9 @@ export default function Collection() {
                         name: p?.title || `Product ${i+1}`,
                         price: p?.price || "45.00",
                         category: mappedCategory, // Use mapped category
-                        image: p?.thumbnailUrl || `https://picsum.photos/600/${height}?random=${i+200}`,
+                        image: resolveSafeMediaUrl(p?.thumbnailUrl, `mega_${i + 200}`),
                         creator: p?.userId ? `Creator_${p.userId}` : 'Artist',
-                        avatar: `https://picsum.photos/100/100?random=${i}`,
+                        avatar: getShatterAvatar(`mega_${i}`),
                         isPromoted: false, // Will be handled by injectContent
                         type: 'PRODUCT',
                         isAdult: isAdultMode // Strict Mode
@@ -174,15 +175,15 @@ export default function Collection() {
 
     // Visual Hubs - Filtered by current category or general trending
     const HUBS = [
-        { title: "New Drops", image: "https://picsum.photos/400/300?random=p1", filter: 'All' },
-        { title: "Presets", image: "https://picsum.photos/400/300?random=p2", filter: 'Photos' },
-        { title: "Overlays", image: "https://picsum.photos/400/300?random=p3", filter: 'Shorts & Live' },
-        { title: "Volumes", image: "https://picsum.photos/400/300?random=p4", filter: 'Comics' },
-        { title: "Cheats", image: "https://picsum.photos/400/300?random=p6", filter: 'Arcade' },
-        { title: "Skins", image: "https://picsum.photos/400/300?random=p7", filter: 'Arcade' },
-        { title: "Prints", image: "https://picsum.photos/400/300?random=p8", filter: 'Photos' },
-        { title: "Merch", image: "https://picsum.photos/400/300?random=p9", filter: 'All' },
-        { title: "Sound FX", image: "https://picsum.photos/400/300?random=p10", filter: 'Audio' },
+        { title: "New Drops", image: getShatterImage('mega_p1'), filter: 'All' },
+        { title: "Presets", image: getShatterImage('mega_p2'), filter: 'Photos' },
+        { title: "Overlays", image: getShatterImage('mega_p3'), filter: 'Shorts & Live' },
+        { title: "Volumes", image: getShatterImage('mega_p4'), filter: 'Comics' },
+        { title: "Cheats", image: getShatterImage('mega_p6'), filter: 'Arcade' },
+        { title: "Skins", image: getShatterImage('mega_p7'), filter: 'Arcade' },
+        { title: "Prints", image: getShatterImage('mega_p8'), filter: 'Photos' },
+        { title: "Merch", image: getShatterImage('mega_p9'), filter: 'All' },
+        { title: "Sound FX", image: getShatterImage('mega_p10'), filter: 'Audio' },
     ];
 
     const displayedHubs = isHubsExpanded ? HUBS : HUBS.slice(0, 5);

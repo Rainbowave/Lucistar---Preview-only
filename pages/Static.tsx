@@ -2,6 +2,7 @@
 import React from 'react';
 import { ArrowLeft, Target, Heart, Zap, Globe, Shield, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { SHATTER_IMAGES } from '../utils/shatterMedia';
 
 interface StaticPageProps {
     type: 'about' | 'terms' | 'privacy';
@@ -70,7 +71,7 @@ export default function StaticPages({ type }: StaticPageProps) {
                             </ul>
                         </div>
                         <div className="flex-1 w-full">
-                            <img src="https://picsum.photos/600/400?random=about" className="rounded-2xl w-full object-cover shadow-2xl shadow-brand-900/20" alt="Community" />
+                            <img src={SHATTER_IMAGES.studio} referrerPolicy="no-referrer" className="rounded-2xl w-full object-cover shadow-2xl shadow-brand-900/20" alt="Community" />
                         </div>
                     </div>
 

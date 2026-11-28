@@ -16,6 +16,7 @@ import { CreatePostModal, PostType } from '../components/CreatePostModal';
 import { PromoteModal } from '../components/PromoteModal';
 import { EditPostModal } from '../components/EditPostModal';
 import { PostCard } from '../components/PostCard';
+import { getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 // Map Site Sections to Post Types for filtering
 const SECTION_FILTERS = [
@@ -272,7 +273,12 @@ export default function ContentStudio() {
                                         {/* Thumbnail Area */}
                                         <div className="relative h-48 md:h-full w-full md:w-64 bg-dark-900 shrink-0">
                                             <img 
-                                                src={post.thumbnailUrl || post.url || post.imageUrl || `https://picsum.photos/400/300?random=${post.id}`} 
+                                                src={resolveSafeMediaUrl(post.thumbnailUrl || post.url || post.imageUrl, post.id)} 
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src = getShatterImage(post.id);
+                                                }}
+                                                referrerPolicy="no-referrer"
                                                 alt={post.title || 'Content'} 
                                                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                                             />

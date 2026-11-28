@@ -7,6 +7,8 @@ import { PostCard } from '../components/PostCard';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { Loader2 } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'motion/react';
+import { getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
+import datingSanctuaryBanner from '../src/assets/images/dating_sanctuary_banner_1795766406199.jpg';
 
 interface DatingProps {
     currentUser?: any;
@@ -32,9 +34,14 @@ const ShuffleCard: React.FC<{ item: any, onSwipe: (direction: 'left' | 'right') 
             onDragEnd={handleDragEnd}
             className="absolute inset-0 cursor-grab active:cursor-grabbing"
         >
-            <div className="w-full h-full bg-dark-800 rounded-3xl overflow-hidden border border-white/10 shadow-2xl relative">
+            <div className="w-full h-full bg-[#1a1e28] rounded-3xl overflow-hidden border border-white/10 shadow-2xl relative">
                 <img 
-                    src={item.thumbnailUrl || item.url || `https://picsum.photos/seed/${item.id}/800/1200`} 
+                    src={resolveSafeMediaUrl(item.thumbnailUrl || item.url, item.id)} 
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = getShatterImage(item.id);
+                    }}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover pointer-events-none" 
                     alt={item.user?.username} 
                 />
@@ -51,25 +58,25 @@ const ShuffleCard: React.FC<{ item: any, onSwipe: (direction: 'left' | 'right') 
                 
                 <div className="absolute bottom-0 left-0 right-0 p-8 pointer-events-none">
                     <div className="flex items-center gap-3 mb-3">
-                        <img src={item.user?.avatar} className="w-12 h-12 rounded-full border-2 border-white/20" alt="" />
+                        <img src={item.user?.avatar} referrerPolicy="no-referrer" className="w-12 h-12 rounded-full border-2 border-white/20" alt="" />
                         <div>
                             <h3 className="text-2xl font-black text-white uppercase tracking-tighter">
                                 {item.user?.username}, {Math.floor(Math.random() * 10) + 20}
                             </h3>
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-widest">
-                                <MapPin size={12} className="text-brand-second" /> 5km Away
+                            <div className="flex items-center gap-2 text-xs font-bold text-gray-300 uppercase tracking-widest">
+                                <MapPin size={12} className="text-[#fb8a55]" /> Sanctuary · 5km Away
                             </div>
                         </div>
                     </div>
                     <p className="text-sm text-gray-300 font-medium line-clamp-2 mb-4">
-                        {item.content || "Hey! I'm looking for someone to explore the city with. Let's connect!"}
+                        {item.content || "Calm evening energy, open conversations, and thoughtful discovery inside the Sanctuary."}
                     </p>
-                    <div className="flex gap-2">
-                        {['Gamer', 'Creative', 'Night Owl'].map(tag => (
-                            <span key={tag} className="px-3 py-1 bg-white/10 rounded-full text-[10px] font-black text-white uppercase tracking-widest backdrop-blur-md">
-                                {tag}
-                            </span>
-                        ))}
+                    <div className="flex items-center gap-2 text-[10px] font-black text-amber-200/90 uppercase tracking-widest">
+                        <span>Gamer</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Creative</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Sanctuary Member</span>
                     </div>
                 </div>
             </div>
@@ -104,29 +111,43 @@ export default function Dating({ currentUser }: DatingProps) {
     const shuffleItems = useMemo(() => feedItems.slice(currentIndex, currentIndex + 5), [feedItems, currentIndex]);
 
     return (
-        <div className="min-h-screen bg-dark-900 pb-20 overflow-hidden">
-            {/* Dating Header */}
-            <div className="relative bg-gradient-to-b from-brand-second/20 to-dark-900 pt-10 pb-8 px-6">
-                <div className="max-w-4xl mx-auto text-center">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-second/10 text-brand-second border border-brand-second/20 text-[10px] font-black uppercase tracking-[0.3em] mb-6">
-                        <Heart size={12} fill="currentColor" /> Dating Mode
+        <div className="min-h-screen bg-[#151820] pb-20 overflow-hidden">
+            {/* Dating Sanctuary Header */}
+            <div className="relative overflow-hidden pt-12 pb-10 px-6 border-b border-amber-500/15">
+                <div className="absolute inset-0 pointer-events-none">
+                    <img
+                        src={datingSanctuaryBanner}
+                        alt="Dating Sanctuary Lounge"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover opacity-55"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#151820]/60 via-[#151820]/78 to-[#151820]" />
+                </div>
+
+                <div className="relative z-10 max-w-4xl mx-auto text-center">
+                    <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-[#fb8a55] mb-4">
+                        <Heart size={12} fill="currentColor" /> Dating Sanctuary · Safe Connection Space
                     </div>
-                    <h1 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter mb-4">
-                        Dating <span className="text-brand-second">Shuffle</span>
+                    <h1 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter mb-3">
+                        Dating <span className="text-[#fb8a55]">Sanctuary</span>
                     </h1>
+                    <p className="text-gray-300 font-medium max-w-lg mx-auto text-sm leading-relaxed">
+                        A warm, verified sanctuary for intentional discovery, tranquil profiles, and distraction-free connection.
+                    </p>
                 </div>
             </div>
 
-            <div className="max-w-4xl mx-auto px-4">
+            <div className="max-w-4xl mx-auto px-4 pt-6">
                 {/* Filters - Sticky Container */}
                 <StickyContainer>
                     <div className="flex items-start justify-between gap-4">
-                        <div className="flex flex-wrap items-center gap-4 flex-1">
+                        <div className="flex flex-wrap items-center gap-3 flex-1">
                              {['Shuffle', 'Feed', 'Matches', 'Nearby'].map(tab => (
                                  <button
                                     key={tab}
+                                    type="button"
                                     onClick={() => setActiveTab(tab)}
-                                    className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap border ${activeTab === tab ? 'bg-white text-black border-white shadow-lg' : 'bg-dark-800 text-gray-500 border-white/5 hover:text-white'}`}
+                                    className={`px-6 py-3 rounded-[6px] text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap cursor-pointer ${activeTab === tab ? 'bg-[#fb8a55] text-[#14161e] shadow-lg' : 'bg-[#232836] text-gray-300 hover:text-white'}`}
                                  >
                                      {tab}
                                  </button>
@@ -134,8 +155,9 @@ export default function Dating({ currentUser }: DatingProps) {
                         </div>
 
                         <button 
+                            type="button"
                             onClick={() => refresh()}
-                            className="p-3 bg-black/40 backdrop-blur-md border border-white/10 rounded-[5px] text-gray-400 hover:text-white transition-all shadow-lg shrink-0"
+                            className="p-3 bg-[#232836] hover:bg-[#2c3244] rounded-[5px] text-gray-300 hover:text-white transition-all shadow-lg shrink-0 cursor-pointer"
                             title="Refresh Matches"
                         >
                             <RotateCcw size={18} className={loading ? "animate-spin" : ""} />
@@ -156,10 +178,10 @@ export default function Dating({ currentUser }: DatingProps) {
                                     />
                                 ))
                             ) : (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-dark-800 rounded-3xl border border-white/5">
-                                    <Loader2 className="animate-spin text-brand-second mb-4" size={48} />
+                                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-[#1a1e28] rounded-3xl border border-white/10">
+                                    <Loader2 className="animate-spin text-[#fb8a55] mb-4" size={48} />
                                     <h3 className="text-xl font-black text-white uppercase tracking-tighter mb-2">Finding more matches...</h3>
-                                    <p className="text-gray-500 text-xs font-bold uppercase tracking-widest">Hold tight, we're shuffling the deck.</p>
+                                    <p className="text-gray-400 text-xs font-bold uppercase tracking-widest">Curating calm sanctuary profiles.</p>
                                 </div>
                             )}
                         </AnimatePresence>
@@ -167,24 +189,27 @@ export default function Dating({ currentUser }: DatingProps) {
                         {/* Controls */}
                         <div className="absolute -bottom-24 left-0 right-0 flex justify-center items-center gap-6">
                             <button 
+                                type="button"
                                 onClick={() => setCurrentIndex(0)}
-                                className="w-14 h-14 rounded-full bg-dark-800 border border-white/10 flex items-center justify-center text-yellow-500 hover:bg-yellow-500 hover:text-black transition-all shadow-xl"
+                                className="w-14 h-14 rounded-full bg-[#232836] flex items-center justify-center text-yellow-400 hover:bg-yellow-400 hover:text-[#14161e] transition-all shadow-xl cursor-pointer"
                             >
                                 <RotateCcw size={24} />
                             </button>
                             <button 
+                                type="button"
                                 onClick={() => handleSwipe('left')}
-                                className="w-20 h-20 rounded-full bg-dark-800 border border-white/10 flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-xl"
+                                className="w-20 h-20 rounded-full bg-[#232836] flex items-center justify-center text-red-400 hover:bg-red-500 hover:text-white transition-all shadow-xl cursor-pointer"
                             >
                                 <X size={32} />
                             </button>
                             <button 
+                                type="button"
                                 onClick={() => handleSwipe('right')}
-                                className="w-20 h-20 rounded-full bg-dark-800 border border-white/10 flex items-center justify-center text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-xl"
+                                className="w-20 h-20 rounded-full bg-[#232836] flex items-center justify-center text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all shadow-xl cursor-pointer"
                             >
                                 <Check size={32} />
                             </button>
-                            <button className="w-14 h-14 rounded-full bg-dark-800 border border-white/10 flex items-center justify-center text-brand-second hover:bg-brand-second hover:text-black transition-all shadow-xl">
+                            <button type="button" className="w-14 h-14 rounded-full bg-[#232836] flex items-center justify-center text-[#fb8a55] hover:bg-[#fb8a55] hover:text-[#14161e] transition-all shadow-xl cursor-pointer">
                                 <Sparkles size={24} />
                             </button>
                         </div>
@@ -196,7 +221,7 @@ export default function Dating({ currentUser }: DatingProps) {
                                     key={`${item.id}-${index}`}
                                     id={item.id}
                                     type={item.type || 'PHOTO'}
-                                    category="Dating"
+                                    category="Sanctuary"
                                     date="Just now"
                                     content={item.content || item.title}
                                     imageUrl={item.thumbnailUrl || item.url}
@@ -210,7 +235,7 @@ export default function Dating({ currentUser }: DatingProps) {
                         ))}
                         {loading && (
                             <div className="py-10 flex justify-center">
-                                <Loader2 className="animate-spin text-brand-second" size={32} />
+                                <Loader2 className="animate-spin text-[#fb8a55]" size={32} />
                             </div>
                         )}
                     </div>

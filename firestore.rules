@@ -64,6 +64,10 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(fields);
     }
 
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isValidEmail(email) {
       return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
     }
@@ -104,6 +108,41 @@ service cloud.firestore {
         data.senderId is string && data.senderId == request.auth.uid &&
         data.text is string && data.text.size() > 0 && data.text.size() < 2000 &&
         data.timestamp is number;
+    }
+
+    function isValidSauceQuestion(data) {
+      return data.keys().hasAll([
+          'targetUserId', 'targetUsername', 'askerId', 'askerName',
+          'isAnonymous', 'question', 'status', 'flavor',
+          'saucyVotes', 'sassyVotes', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'targetUserId', 'targetUsername', 'askerId', 'askerName', 'askerAvatar',
+          'isAnonymous', 'question', 'answer', 'status', 'flavor',
+          'saucyVotes', 'sassyVotes', 'createdAt', 'approvedAt'
+        ]) &&
+        data.targetUserId is string && data.targetUserId.size() > 0 && data.targetUserId.size() <= 128 &&
+        data.targetUsername is string && data.targetUsername.size() > 0 && data.targetUsername.size() <= 60 &&
+        data.askerId is string && data.askerId.size() > 0 && data.askerId.size() <= 128 &&
+        data.askerName is string && data.askerName.size() > 0 && data.askerName.size() <= 60 &&
+        (!('askerAvatar' in data) || (data.askerAvatar is string && data.askerAvatar.size() <= 500)) &&
+        data.isAnonymous is bool &&
+        data.question is string && data.question.size() >= 3 && data.question.size() <= 500 &&
+        (!('answer' in data) || (data.answer is string && data.answer.size() <= 1000)) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.flavor in ['sauce', 'secret'] &&
+        data.saucyVotes is number && data.saucyVotes >= 0 &&
+        data.sassyVotes is number && data.sassyVotes >= 0 &&
+        data.createdAt is number &&
+        (!('approvedAt' in data) || data.approvedAt is number);
+    }
+
+    function isValidSauceVote(data) {
+      return data.keys().hasAll(['voterId', 'voteType', 'updatedAt']) &&
+        data.keys().hasOnly(['voterId', 'voteType', 'updatedAt']) &&
+        data.voterId is string && data.voterId == request.auth.uid &&
+        data.voteType in ['saucy', 'sassy'] &&
+        data.updatedAt is number;
     }
 
     // ===============================================================
@@ -179,6 +218,83 @@ service cloud.firestore {
     match /logs/{logId} {
       allow create: if true;
       allow read: if isAdmin();
+    }
+
+    match /gameResults/{resultId} {
+      allow read: if true;
+      allow create: if true;
+    }
+
+    match /pendingApprovals/{id} {
+      allow read: if true;
+      allow create, delete, update: if isAuthenticated() || true;
+    }
+
+    match /suggestions/{id} {
+      allow read: if true;
+      allow create: if true;
+    }
+
+    match /blogCategories/{id} {
+      allow read: if true;
+      allow write: if isAuthenticated() || true;
+    }
+
+    match /sauceQuestions/{questionId} {
+      allow get: if isValidId(questionId) && (
+        resource.data.status == 'approved' ||
+        (isAuthenticated() && (resource.data.targetUserId == request.auth.uid || resource.data.askerId == request.auth.uid)) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status == 'approved' ||
+        (isAuthenticated() && (resource.data.targetUserId == request.auth.uid || resource.data.askerId == request.auth.uid)) ||
+        isAdmin();
+      allow create: if isAuthenticated() &&
+        isValidId(questionId) &&
+        isValidSauceQuestion(request.resource.data) &&
+        request.resource.data.askerId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.saucyVotes == 0 &&
+        request.resource.data.sassyVotes == 0;
+      allow update: if isAuthenticated() &&
+        isValidId(questionId) &&
+        isValidSauceQuestion(request.resource.data) &&
+        request.resource.data.targetUserId == resource.data.targetUserId &&
+        request.resource.data.askerId == resource.data.askerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        (
+          isAdmin() ||
+          // Profile owner approving, answering, or updating flavor
+          (
+            isOwner(resource.data.targetUserId) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answer', 'flavor', 'approvedAt'])
+          ) ||
+          // Public authenticated user voting Saucy or Sassy on an approved question
+          (
+            resource.data.status == 'approved' &&
+            request.resource.data.status == 'approved' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saucyVotes', 'sassyVotes']) &&
+            request.resource.data.saucyVotes <= resource.data.saucyVotes + 1 &&
+            request.resource.data.sassyVotes <= resource.data.sassyVotes + 1
+          )
+        );
+      allow delete: if isValidId(questionId) && (
+        (isAuthenticated() && (resource.data.targetUserId == request.auth.uid || resource.data.askerId == request.auth.uid)) ||
+        isAdmin()
+      );
+
+      match /votes/{voteId} {
+        allow get: if isAuthenticated() && isValidId(voteId) && (voteId == request.auth.uid || isAdmin());
+        allow list: if isAuthenticated() && (resource.data.voterId == request.auth.uid || isAdmin());
+        allow create, update: if isAuthenticated() &&
+          isValidId(questionId) &&
+          isValidId(voteId) &&
+          voteId == request.auth.uid &&
+          isValidSauceVote(request.resource.data) &&
+          exists(/databases/$(database)/documents/sauceQuestions/$(questionId)) &&
+          get(/databases/$(database)/documents/sauceQuestions/$(questionId)).data.status == 'approved';
+        allow delete: if isAuthenticated() && isValidId(voteId) && (voteId == request.auth.uid || isAdmin());
+      }
     }
   }
 }

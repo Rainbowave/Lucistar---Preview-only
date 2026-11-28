@@ -27,41 +27,41 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 20 97% 63%; /* #fc8347 */
-    --secondary: 43 94% 56%; /* #f7bf29 */
-    --brand-main: #fc8347;
-    --brand-second: #f7bf29;
-    --brand-mixed: linear-gradient(135deg, #fc8347 0%, #f7bf29 100%);
+    --primary: 19 95% 66%; /* #fb8a55 Fox Peach */
+    --secondary: 19 95% 66%; /* #fb8a55 Fox Peach */
+    --brand-main: #fb8a55;
+    --brand-second: #ffa57a;
+    --brand-mixed: #fb8a55;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 19 95% 66%;
     --radius: 5px;
   }
  
   .dark {
-    --background: 240 4.3% 13.5%; /* #212124 */
+    --background: 222 14% 10%; /* #151820 Dark Charcoal */
     --foreground: 0 0% 95%; /* #f2f2f2 */
-    --card: 240 6.3% 6.3%; /* #0F0F11 */
+    --card: 222 14% 12%; /* #1a1e28 Dark Charcoal Card */
     --card-foreground: 0 0% 95%;
-    --popover: 0 0% 12.2%;
+    --popover: 222 14% 14%; /* #1e232f */
     --popover-foreground: 0 0% 95%;
-    --primary: 20 97% 63%; /* #fc8347 */
-    --secondary: 0 0% 20%; /* #333333 */
-    --brand-main: #fc8347;
-    --brand-second: #fc8347;
-    --brand-mixed: linear-gradient(135deg, #fc8347 0%, #fc8347 100%);
-    --primary-foreground: 0 0% 10%;
+    --primary: 19 95% 66%; /* #fb8a55 Fox Peach */
+    --secondary: 222 12% 18%; /* #262b38 Lighter Charcoal */
+    --brand-main: #fb8a55;
+    --brand-second: #ffa57a;
+    --brand-mixed: #fb8a55;
+    --primary-foreground: 0 0% 8%;
     --secondary-foreground: 0 0% 95%;
-    --muted: 0 0% 20%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 0 0% 20%;
+    --muted: 222 12% 18%;
+    --muted-foreground: 220 10% 65%;
+    --accent: 222 12% 19%;
     --accent-foreground: 0 0% 95%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 95%;
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 20 97% 63%;
-    --post-background: 0 0% 9%; /* #171717 */
+    --border: 222 12% 20%;
+    --input: 222 12% 20%;
+    --ring: 19 95% 66%;
+    --post-background: 222 14% 12%; /* #1a1e28 */
   }
 }
  
@@ -71,55 +71,19 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-color: hsl(var(--background));
-    background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 6L10 10M10 6L6 10' stroke='white' stroke-opacity='0.08' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-size: 16px 16px;
+    background-color: #151820;
   }
-}
-
-/* Metadata Styles */
-header {
-}
-
-/* User Card and Actions Container */
-header > div:nth-of-type(1) > div:nth-of-type(2) {
-}
-
-/* User Card Itself */
-header > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1),
-div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) {
-  background-color: #171717;
-}
-
-/* Action Button Containers (Notifications, Create, Settings) */
-header > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div.relative {
-  border-radius: 8px;
-  margin: 0 2px;
-}
-
-/* Filter Bar Container (Home.tsx) */
-main#main-content > div:nth-of-type(1) > div:nth-of-type(1) {
-  z-index: 10 !important;
-}
-
-/* Filter Bar Inner */
-main#main-content > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) {
-}
-
-/* Timeline Feed Container */
-main#main-content > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) {
-  background-color: #101010 !important;
-  padding-left: 60px !important;
-  padding-right: 60px !important;
-  margin-left: 0px !important;
-  margin-top: -17px !important;
-  padding-top: 40px !important;
+  button {
+    border-style: none;
+    border-width: 0;
+  }
 }
 
 @layer utilities {
   .bg-pattern {
-    background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 6L10 10M10 6L6 10' stroke='white' stroke-opacity='0.08' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-size: 16px 16px;
+    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7 7L13 13M13 7L7 13' stroke='%23fb8a55' stroke-opacity='0.12' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size: 20px 20px;
+    background-attachment: fixed !important;
   }
   .bg-brand-mixed {
     background: var(--brand-mixed);
@@ -132,35 +96,246 @@ main#main-content > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)
   .border-brand-mixed {
     border-image: var(--brand-mixed) 1;
   }
-}
-
-/* Resizer Handles */
-.resizer-handle-top, .resizer-handle-bottom, .resizer-handle-left, .resizer-handle-right {
-  @apply bg-white/10 opacity-0 transition-opacity duration-300;
-}
-.group:hover .resizer-handle-top, .group:hover .resizer-handle-bottom, .group:hover .resizer-handle-left, .group:hover .resizer-handle-right {
-  @apply opacity-100 bg-primary/40;
-}
-.resizer-handle-corner {
-  @apply w-2 h-2 bg-primary opacity-0 transition-opacity duration-300 rounded-full;
-}
-.group:hover .resizer-handle-corner {
-  @apply opacity-100;
-}
-
-/* Styling from user request */
-div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main#main-content:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) {
-  background-color: #151515;
-  border-width: 0px;
-  border-style: none;
-}
-div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main#main-content:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) {
-  border-width: 1px;
-  border-style: none;
-}
-div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main#main-content:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) {
-  background-color: #151515;
-}
-div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main#main-content:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1) {
-  background-color: #fc8347;
+  .bg-side-pattern {
+    background-color: #151820;
+    background-image:
+      linear-gradient(180deg, rgba(21, 24, 32, 0.78) 0%, rgba(24, 27, 36, 0.88) 100%),
+      url('/assets/aistudio/Screenshot_20261112_160559_Pinterest_5aa7dfc7.jpg');
+    background-repeat: repeat;
+    background-size: 420px auto;
+    background-position: center top;
+    background-attachment: fixed !important;
+  }
+  .main-side-gutters {
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+    box-sizing: border-box !important;
+  }
+  @media (min-width: 768px) {
+    .main-side-gutters {
+      padding-left: 36px !important;
+      padding-right: 36px !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .main-side-gutters {
+      padding-left: 64px !important;
+      padding-right: 64px !important;
+    }
+  }
+  @media (min-width: 1280px) {
+    .main-side-gutters {
+      padding-left: clamp(72px, 7vw, 140px) !important;
+      padding-right: clamp(72px, 7vw, 140px) !important;
+    }
+  }
+  /* Dark Charcoal Surface System with #fb8a55 Fox Peach Brand Accent */
+  .ui-kit-surface {
+    background: linear-gradient(180deg, rgba(28, 32, 42, 0.97) 0%, rgba(22, 25, 34, 0.99) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px rgba(10, 12, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .ui-kit-card {
+    background: linear-gradient(180deg, rgba(31, 35, 46, 0.96) 0%, rgba(24, 27, 36, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 28px rgba(10, 12, 18, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+  .ui-kit-card:hover {
+    border-color: rgba(251, 138, 85, 0.45);
+    box-shadow: 0 14px 36px rgba(251, 138, 85, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+  .ui-kit-panel {
+    background: rgba(34, 38, 49, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .ui-kit-btn-primary {
+    background: linear-gradient(180deg, #fb8a55 0%, #e06b35 100%);
+    border: none;
+    color: #14161e;
+    box-shadow: 0 6px 20px rgba(251, 138, 85, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+  }
+  .ui-kit-btn-primary:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 8px 26px rgba(251, 138, 85, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .ui-kit-btn-fire {
+    background: linear-gradient(180deg, #fb8a55 0%, #e06b35 100%);
+    border: none;
+    color: #14161e;
+    box-shadow: 0 6px 20px rgba(251, 138, 85, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+  }
+  .ui-kit-btn-fire:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 8px 24px rgba(251, 138, 85, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  /* Illuminated LGBT Iridescent Aurora Mesh Subscription Button (140148 Light Pattern) */
+  .btn-pride-glow {
+    position: relative;
+    overflow: hidden;
+    color: #14161e !important;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    border: none;
+    background-color: #67e8f9;
+    background-image:
+      radial-gradient(circle at 12% 24%, rgba(56, 189, 248, 0.95) 0%, rgba(56, 189, 248, 0) 46%),
+      radial-gradient(circle at 34% 82%, rgba(255, 168, 76, 0.94) 0%, rgba(255, 168, 76, 0) 50%),
+      radial-gradient(circle at 52% 18%, rgba(253, 224, 71, 0.88) 0%, rgba(253, 224, 71, 0) 45%),
+      radial-gradient(circle at 72% 78%, rgba(232, 121, 249, 0.94) 0%, rgba(232, 121, 249, 0) 52%),
+      radial-gradient(circle at 90% 25%, rgba(52, 211, 153, 0.88) 0%, rgba(52, 211, 153, 0) 48%),
+      linear-gradient(120deg, #5eead4 0%, #fb7185 26%, #fde047 48%, #4ade80 68%, #60a5fa 84%, #e879f9 100%);
+    background-size: 165% 165%;
+    background-position: 25% 50%;
+    box-shadow:
+      0 10px 28px rgba(191, 90, 242, 0.34),
+      0 4px 16px rgba(56, 189, 248, 0.28),
+      inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-position 350ms ease, filter 180ms ease, box-shadow 180ms ease;
+  }
+  .btn-pride-glow:hover {
+    background-position: 80% 50%;
+    filter: brightness(1.07) saturate(1.12);
+    transform: translateY(-1px);
+    box-shadow:
+      0 14px 34px rgba(232, 121, 249, 0.45),
+      0 6px 20px rgba(56, 189, 248, 0.38),
+      inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+  }
+  .btn-pride-glow:active {
+    transform: scale(0.985);
+  }
+  .ui-kit-chip {
+    background: rgba(34, 38, 49, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes waterFloat {
+    0%, 100% { transform: translateY(0px) scale(1); filter: brightness(1); }
+    50% { transform: translateY(-5px) scale(1.025); filter: brightness(1.1); }
+  }
+  .animate-water-float {
+    animation: waterFloat 3s ease-in-out infinite;
+  }
+  @keyframes cardPrismFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .animate-card-prism {
+    background-size: 220% 220%;
+    animation: cardPrismFlow 4.5s ease-in-out infinite;
+  }
+  @keyframes synergyParticleRise {
+    0% {
+      transform: translate3d(0, 8px, 0) scale(0.55);
+      opacity: 0;
+      filter: hue-rotate(0deg) saturate(1.1);
+    }
+    20% {
+      transform: translate3d(calc(var(--px, 10px) * -0.35), -10px, 0) scale(1.15);
+      opacity: 0.95;
+    }
+    50% {
+      transform: translate3d(calc(var(--px, 10px) * 0.65), -26px, 0) scale(0.95);
+      opacity: 0.9;
+      filter: hue-rotate(28deg) saturate(1.25);
+    }
+    78% {
+      transform: translate3d(calc(var(--px, 10px) * 0.2), -38px, 0) scale(1.12);
+      opacity: 0.7;
+    }
+    100% {
+      transform: translate3d(var(--px, 10px), -54px, 0) scale(0.8);
+      opacity: 0;
+      filter: hue-rotate(-18deg) saturate(1.1);
+    }
+  }
+  .animate-synergy-particle {
+    animation: synergyParticleRise var(--pdur, 2.2s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    animation-delay: var(--pdelay, 0s);
+  }
+  @keyframes barRestorePulse {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: brightness(1);
+    }
+    25% {
+      transform: translate3d(0, -3px, 0) scale(1.03);
+      filter: brightness(1.45) saturate(1.35);
+    }
+    55% {
+      transform: translate3d(0, 1px, 0) scale(0.99);
+      filter: brightness(1.22) saturate(1.2);
+    }
+    80% {
+      transform: translate3d(0, -1px, 0) scale(1.015);
+      filter: brightness(1.1);
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: brightness(1);
+    }
+  }
+  .animate-bar-restore {
+    animation: barRestorePulse 750ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+  }
+  @keyframes arcadeBannerSkinDrift {
+    0%, 100% {
+      transform: scale(1.03) translate3d(0, 0, 0);
+      filter: saturate(1.18) contrast(1.04);
+    }
+    50% {
+      transform: scale(1.07) translate3d(-0.8%, -0.6%, 0);
+      filter: saturate(1.32) contrast(1.08);
+    }
+  }
+  @keyframes arcadeSkinSheenSweep {
+    0% {
+      transform: translateX(-120%) skewX(-18deg);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.42;
+    }
+    55% {
+      opacity: 0.28;
+    }
+    100% {
+      transform: translateX(220%) skewX(-18deg);
+      opacity: 0;
+    }
+  }
+  @keyframes arcadeSkinAuraPulse {
+    0%, 100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.78;
+      transform: scale(1.04);
+    }
+  }
+  .arcade-banner-skin {
+    animation: arcadeBannerSkinDrift 11s ease-in-out infinite;
+    will-change: transform, filter;
+  }
+  .arcade-skin-sheen {
+    animation: arcadeSkinSheenSweep 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform, opacity;
+  }
+  .arcade-skin-aura {
+    animation: arcadeSkinAuraPulse 4.6s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-bar-restore,
+    .arcade-banner-skin,
+    .arcade-skin-sheen,
+    .arcade-skin-aura {
+      animation: none;
+    }
+  }
 }

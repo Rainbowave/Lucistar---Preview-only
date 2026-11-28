@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Package, ShoppingBag, Palette, Search, Filter, ArrowRight, CheckCircle, Clock } from 'lucide-react';
 import { motion } from 'motion/react';
+import { SHATTER_IMAGES } from '../utils/shatterMedia';
 
 const Downloads = () => {
   const [activeTab, setActiveTab] = useState<'all' | 'commissions' | 'collections'>('all');
@@ -15,7 +16,7 @@ const Downloads = () => {
       size: '45.2 MB',
       format: 'ZIP (PSD, PNG)',
       status: 'ready',
-      thumbnail: 'https://picsum.photos/seed/cyber/200/200'
+      thumbnail: SHATTER_IMAGES.city
     },
     {
       id: '2',
@@ -26,7 +27,7 @@ const Downloads = () => {
       size: '128.5 MB',
       format: 'ZIP (JPG, PNG)',
       status: 'ready',
-      thumbnail: 'https://picsum.photos/seed/neon/200/200'
+      thumbnail: SHATTER_IMAGES.studio
     },
     {
       id: '3',
@@ -37,7 +38,7 @@ const Downloads = () => {
       size: '12.8 MB',
       format: 'PNG',
       status: 'ready',
-      thumbnail: 'https://picsum.photos/seed/fantasy/200/200'
+      thumbnail: SHATTER_IMAGES.comic
     }
   ];
 

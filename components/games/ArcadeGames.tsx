@@ -33,7 +33,7 @@ const GameContainer = ({ title, onClose, balance, children, accentColor = "from-
                 </div>
                 <button onClick={onClose} className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-sm flex items-center justify-center text-gray-400 hover:text-white transition-all"><X size={28} /></button>
             </div>
-            <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-8 w-full bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]">
+            <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 sm:p-8 w-full bg-gradient-to-b from-black/30 to-[#0e0f13]">
                 {children}
             </div>
         </div>
@@ -100,7 +100,7 @@ export const TimeMiner: React.FC<GameProps> = ({ onClose, currentBalance, onUpda
         <GameContainer title="Time Miner" icon={Pickaxe} onClose={onClose} balance={currentBalance} accentColor="from-yellow-900 to-black">
              <div className="flex flex-col items-center gap-8 text-center max-w-md">
                  <div className={`w-40 h-40 rounded-full border-8 border-yellow-500/30 flex items-center justify-center relative overflow-hidden group ${cooldown === 0 ? 'cursor-pointer hover:border-yellow-400 hover:scale-105' : 'opacity-50 cursor-not-allowed'}`} onClick={handleMine}>
-                     <div className="absolute inset-0 bg-yellow-500/10 animate-pulse"></div>
+                     <div className="absolute inset-0 bg-yellow-500/10"></div>
                      {cooldown === 0 ? (
                          <Pickaxe size={64} className="text-yellow-500 animate-bounce" />
                      ) : (

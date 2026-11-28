@@ -97,6 +97,39 @@
         "timestamp": { "type": "object", "description": "Firestore serverTimestamp" }
       },
       "required": ["followerId", "followingId", "timestamp"]
+    },
+    "SauceQuestion": {
+      "title": "SauceQuestion",
+      "description": "Profile Q&A item that requires owner approval before public voting and vote-based characterization",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string" },
+        "targetUsername": { "type": "string" },
+        "askerId": { "type": "string" },
+        "askerName": { "type": "string", "maxLength": 60 },
+        "askerAvatar": { "type": "string", "maxLength": 500 },
+        "isAnonymous": { "type": "boolean" },
+        "question": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "answer": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "flavor": { "type": "string", "enum": ["sauce", "secret"] },
+        "saucyVotes": { "type": "number" },
+        "sassyVotes": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "approvedAt": { "type": "number" }
+      },
+      "required": ["targetUserId", "targetUsername", "askerId", "askerName", "isAnonymous", "question", "status", "flavor", "saucyVotes", "sassyVotes", "createdAt"]
+    },
+    "SauceVote": {
+      "title": "SauceVote",
+      "description": "Per-user Saucy/Sassy vote on an approved Sauce & Secret question",
+      "type": "object",
+      "properties": {
+        "voterId": { "type": "string" },
+        "voteType": { "type": "string", "enum": ["saucy", "sassy"] },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["voterId", "voteType", "updatedAt"]
     }
   },
   "firestore": {
@@ -127,6 +160,14 @@
     "/follows/{followId}": {
       "schema": "Follow",
       "description": "User follow relationships"
+    },
+    "/sauceQuestions/{questionId}": {
+      "schema": "SauceQuestion",
+      "description": "User-submitted questions pending owner approval and open for public voting"
+    },
+    "/sauceQuestions/{questionId}/votes/{voteId}": {
+      "schema": "SauceVote",
+      "description": "Individual user vote records on approved questions"
     }
   }
 }

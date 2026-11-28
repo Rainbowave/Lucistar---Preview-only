@@ -4,19 +4,20 @@ import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Settings, ZoomIn, Z
 import { useNavigate, useParams } from 'react-router-dom';
 import { TipModal } from '../../components/TipModal';
 import { Watermark } from '../../components/Shared';
+import { SHATTER_IMAGES, getShatterAvatar } from '../../utils/shatterMedia';
 
 const mockPanels = [
-    'https://picsum.photos/800/1200?random=1',
-    'https://picsum.photos/800/1200?random=2',
-    'https://picsum.photos/800/1200?random=3',
-    'https://picsum.photos/800/1200?random=4',
-    'https://picsum.photos/800/1200?random=5',
+    SHATTER_IMAGES.comic,
+    SHATTER_IMAGES.portrait,
+    SHATTER_IMAGES.city,
+    SHATTER_IMAGES.crystal,
+    SHATTER_IMAGES.studio,
 ];
 
 const mockCreator = {
     id: 'u_comic_artist',
     name: 'Nick Dragotta',
-    avatar: 'https://picsum.photos/100/100?random=88',
+    avatar: getShatterAvatar('dragotta'),
     handle: '@dragotta'
 };
 
@@ -103,7 +104,7 @@ export default function ComicReader() {
                         <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
                             <span className="text-dark-700 font-black text-xl uppercase opacity-50 tracking-widest">Ad Space</span>
                         </div>
-                        <img src={`https://picsum.photos/300/250?random=comic_ad1`} className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity" alt="Ad" />
+                        <img src={SHATTER_IMAGES.crystal} referrerPolicy="no-referrer" className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity" alt="Ad" />
                         <div className="absolute top-2 right-2 bg-black/50 text-[10px] text-white px-1.5 py-0.5 rounded">Ad</div>
                     </div>
 
@@ -112,7 +113,7 @@ export default function ComicReader() {
                          <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
                             <span className="text-dark-700 font-black text-xl uppercase opacity-50 tracking-widest">Ad Space</span>
                         </div>
-                        <img src={`https://picsum.photos/300/400?random=comic_ad2`} className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity" alt="Ad" />
+                        <img src={SHATTER_IMAGES.comic} referrerPolicy="no-referrer" className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity" alt="Ad" />
                         <div className="absolute top-2 right-2 bg-black/50 text-[10px] text-white px-1.5 py-0.5 rounded">Ad</div>
                     </div>
                 </div>

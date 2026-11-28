@@ -1,15 +1,21 @@
-
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { 
-    ArrowLeft, Heart, MessageCircle, Gift, Bookmark, 
-    Hash, Clock, Flame, Loader2, TrendingUp,
-    MoreHorizontal, Share2, Download, Maximize2, X,
-    ShieldCheck, Plus, Zap, Info, Package, FileText, Image as ImageIcon
+import {
+  ArrowLeft,
+  MessageCircle,
+  Gift,
+  Bookmark,
+  Flame,
+  Share2,
+  Maximize2,
+  ShieldCheck,
+  Package,
+  Image as ImageIcon,
+  Check,
+  Calendar,
 } from 'lucide-react';
 import { TipModal } from '../components/TipModal';
 import { Watermark } from '../components/Shared';
-import { PostCard } from '../components/PostCard';
 import { AdCard } from '../components/ads/AdCard';
 import { db } from '../services/db';
 import { authService } from '../services/authService';
@@ -18,296 +24,380 @@ import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { Lightbox } from '../components/media/Lightbox';
 import { ExploreMore } from '../components/ExploreMore';
 import { api } from '../services/api';
+import {
+  getShatterAvatar,
+  getShatterImage,
+  resolveSafeAvatarUrl,
+  resolveSafeMediaUrl,
+} from '../utils/shatterMedia';
+import { haptics } from '../utils/haptics';
 
 const formatDate = (timestamp: number) => {
-    return new Date(timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  return new Date(timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 };
 
 export default function PhotoDetail() {
-    const { id } = useParams();
-    const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
-    const currentUser = authService.getCurrentUser();
-    const isAdultMode = currentUser?.contentPreference === 'adult';
-    
-    const [tipModalOpen, setTipModalOpen] = useState(false);
-    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-    const [isLiked, setIsLiked] = useState(false);
-    const [isSaved, setIsSaved] = useState(false);
-    const [post, setPost] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const [heat, setHeat] = useState(354);
-    
-    // Comments
-    const [comments, setComments] = useState<any[]>([]);
-    
-    // Collection Context
-    const collectionId = searchParams.get('collectionId');
-    const [collectionInfo, setCollectionInfo] = useState<any>(null);
-    
-    const postId = id || '10001';
-    const imageUrl = post?.thumbnailUrl || `https://picsum.photos/1200/800?random=${postId}`;
-    const creatorName = post?.user?.displayName || `Creator_${postId}`;
-    const creatorAvatar = post?.user?.avatar || `https://picsum.photos/100/100?random=${postId}`;
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const currentUser = authService.getCurrentUser();
+  const isAdultMode = currentUser?.contentPreference === 'adult';
 
-    useEffect(() => {
-        const main = document.getElementById('main-content');
-        if (main) main.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        
-        const fetchPost = async () => {
-            setLoading(true);
-            try {
-                const data = await api.get<any>(`/posts/${postId}`);
-                if (data) {
-                    setPost(data);
-                    setHeat(data.heat || 354);
-                } else {
-                    // Mock fallback
-                    setPost({
-                        id: postId,
-                        title: `Photo #${postId}`,
-                        content: "Captured in the moment. #PHOTOGRAPHY #ART #DIGITAL #VISUAL #EXCLUSIVE",
-                        thumbnailUrl: `https://picsum.photos/1200/800?random=${postId}`,
-                        user: {
-                            displayName: `Creator_${postId}`,
-                            username: `creator_${postId}`,
-                            avatar: `https://picsum.photos/100/100?random=${postId}`
-                        },
-                        heat: 354,
-                        timestamp: Date.now() - 7200000
-                    });
-                }
-            } catch (e) {
-                console.error("Failed to fetch photo", e);
-            } finally {
-                setLoading(false);
-            }
-        };
+  const [tipModalOpen, setTipModalOpen] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const [post, setPost] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [heat, setHeat] = useState(354);
+  const [shareNotice, setShareNotice] = useState(false);
+  const [comments, setComments] = useState<any[]>([]);
 
-        fetchPost();
-        
-        setComments([
-            { id: 101, user: 'ArtLover', avatar: 'https://picsum.photos/50/50?random=c1', text: 'The composition is stunning!', time: '1h ago', likes: 12, score: 10 },
-            { id: 102, user: 'LensMaster', avatar: 'https://picsum.photos/50/50?random=c2', text: 'Great use of lighting.', time: '3h ago', score: 5, likes: 5 },
-            { id: 103, user: 'PixelFan', avatar: 'https://picsum.photos/50/50?random=c3', text: 'What camera did you use?', time: '4h ago', score: 2, likes: 1 },
-            { id: 104, user: 'VibeCheck', avatar: 'https://picsum.photos/50/50?random=c4', text: 'Love this aesthetic.', time: '5h ago', score: 8, likes: 3 },
-        ]);
+  const collectionId = searchParams.get('collectionId');
+  const [collectionInfo, setCollectionInfo] = useState<any>(null);
 
-        if (collectionId) {
-             setCollectionInfo({
-                 id: collectionId,
-                 name: "EXCLUSIVE CREATOR ART BUNDLE",
-                 itemsCount: 24,
-                 price: "45.00"
-             });
+  const postId = id || '10001';
+  const imageUrl = resolveSafeMediaUrl(post?.thumbnailUrl, `photo_${postId}`);
+  const creatorName = post?.user?.displayName || `Creator_${postId}`;
+  const creatorAvatar = resolveSafeAvatarUrl(post?.user?.avatar, `photo_${postId}`);
+
+  useEffect(() => {
+    const main = document.getElementById('main-content');
+    if (main) main.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    const fetchPost = async () => {
+      setLoading(true);
+      try {
+        const data = await api.get<any>(`/posts/${postId}`);
+        if (data) {
+          setPost(data);
+          setHeat(data.heat || 354);
+        } else {
+          setPost({
+            id: postId,
+            title: `Photo #${postId}`,
+            content: 'Captured in high dynamic range. Available in curated creator packs.',
+            thumbnailUrl: getShatterImage(`photo_${postId}`),
+            user: {
+              displayName: `Creator_${postId}`,
+              username: `creator_${postId}`,
+              avatar: getShatterAvatar(`photo_${postId}`),
+            },
+            heat: 354,
+            timestamp: Date.now() - 7200000,
+          });
         }
-    }, [postId, collectionId]);
+      } catch (e) {
+        console.error('Failed to fetch photo', e);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // Infinite Scroll for Related Photos (Explore More)
-    const fetchRelated = useCallback(async (cursor?: string) => {
-        await new Promise(r => setTimeout(r, 600));
-        
-        // Fetch similar photos
-        const items = Array.from({ length: 12 }).map((_, i) => ({ 
-            id: `explore_photo_${i}_${cursor}`,
-            type: 'PHOTO', 
-            timestamp: Date.now() - 3600000 * i, 
-            category: 'Recommended', 
-            userId: 'u_1005',
-            content: `Related Photo ${(cursor ? parseInt(cursor) : 0) + i + 1}`,
-            thumbnailUrl: `https://picsum.photos/600/800?random=${6000 + (cursor ? parseInt(cursor) : 0) + i}`,
-            isAdult: isAdultMode
-        }));
+    fetchPost();
 
-        const injectedItems = await db.injectContent(items);
-        const nextCursor = (parseInt(cursor || '0') + 1).toString();
-        
-        return { items: injectedItems, nextCursor: nextCursor };
-    }, [isAdultMode]);
+    setComments([
+      { id: 101, user: 'ArtLover', avatar: getShatterAvatar('p_c1'), text: 'The composition is stunning!', time: '1h ago', likes: 12, score: 10 },
+      { id: 102, user: 'LensMaster', avatar: getShatterAvatar('p_c2'), text: 'Great use of lighting.', time: '3h ago', score: 5, likes: 5 },
+      { id: 103, user: 'PixelFan', avatar: getShatterAvatar('p_c3'), text: 'Color grading on this set is crisp.', time: '4h ago', score: 2, likes: 1 },
+      { id: 104, user: 'VibeCheck', avatar: getShatterAvatar('p_c4'), text: 'Love this aesthetic.', time: '5h ago', score: 8, likes: 3 },
+    ]);
 
-    const { data: relatedPosts, loading: relatedLoading } = useInfiniteScroll(fetchRelated);
+    if (collectionId) {
+      setCollectionInfo({
+        id: collectionId,
+        name: 'Exclusive Creator Art Bundle',
+        itemsCount: 24,
+        price: '45.00',
+      });
+    }
+  }, [postId, collectionId]);
 
+  const fetchRelated = useCallback(
+    async (cursor?: string) => {
+      await new Promise((r) => setTimeout(r, 500));
+      const items = Array.from({ length: 12 }).map((_, i) => ({
+        id: `explore_photo_${i}_${cursor}`,
+        type: 'PHOTO',
+        timestamp: Date.now() - 3600000 * i,
+        category: 'Recommended',
+        userId: 'u_1005',
+        content: `Related Photo ${(cursor ? parseInt(cursor, 10) : 0) + i + 1}`,
+        thumbnailUrl: getShatterImage(6000 + (cursor ? parseInt(cursor, 10) : 0) + i),
+        isAdult: isAdultMode,
+      }));
+      const injectedItems = await db.injectContent(items);
+      const nextCursor = (parseInt(cursor || '0', 10) + 1).toString();
+      return { items: injectedItems, nextCursor };
+    },
+    [isAdultMode]
+  );
+
+  const { data: relatedPosts, loading: relatedLoading } = useInfiniteScroll(fetchRelated);
+
+  const handleShare = () => {
+    haptics.tap();
+    navigator.clipboard?.writeText(window.location.href).catch(() => {});
+    setShareNotice(true);
+    setTimeout(() => setShareNotice(false), 2500);
+  };
+
+  if (loading) {
     return (
-        <div className="min-h-screen bg-dark-850 text-[#f4f4f5] font-sans pb-32">
-            <TipModal isOpen={tipModalOpen} onClose={() => setTipModalOpen(false)} creatorName={`Creator ${postId}`} />
-            <Lightbox isOpen={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} src={imageUrl} />
+      <div className="min-h-screen bg-[#151820] flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-[#fb8a55] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
-            <div className="sticky top-0 z-50 bg-dark-900/90 backdrop-blur-lg border-b border-white/5 h-16 flex items-center px-8 justify-between">
-                <button 
-                    onClick={() => navigate(-1)} 
-                    className="flex items-center gap-4 text-white hover:text-brand-500 transition-all group"
+  return (
+    <div className="min-h-screen bg-[#151820] text-[#f4f4f5] font-sans pb-28">
+      <TipModal isOpen={tipModalOpen} onClose={() => setTipModalOpen(false)} creatorName={creatorName} />
+      <Lightbox isOpen={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} src={imageUrl} />
+
+      <div className="sticky top-0 z-40 bg-[#1a1e28]/95 backdrop-blur-lg h-14 flex items-center px-4 md:px-8 justify-between shadow-sm">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#232836] hover:bg-[#2d3344] text-white text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
+        >
+          <ArrowLeft size={16} />
+          <span>Photo Details</span>
+        </button>
+
+        {shareNotice && (
+          <div className="px-3.5 py-1.5 rounded-lg bg-[#fb8a55]/15 text-[#fb8a55] text-xs font-bold flex items-center gap-1.5">
+            <Check size={14} />
+            <span>Link copied</span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              haptics.tap();
+              setIsSaved(!isSaved);
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+              isSaved ? 'bg-[#fb8a55] text-[#14161e]' : 'bg-[#232836] text-gray-200 hover:bg-[#2d3344]'
+            }`}
+          >
+            <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+            <span>{isSaved ? 'Saved' : 'Save'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#232836] hover:bg-[#2d3344] text-xs font-bold text-gray-200 hover:text-white transition-colors whitespace-nowrap"
+          >
+            <Share2 size={14} />
+            <span>Share</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-[1440px] mx-auto pt-6 px-4 md:px-8">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          {/* LEFT: Main Photo Stage & Discussion */}
+          <div className="flex-1 min-w-0 w-full space-y-6">
+            <div className="bg-[#1a1e28] rounded-2xl p-5 md:p-8 space-y-6">
+              {/* Main Media Stage */}
+              <div className="flex justify-center bg-[#151820] rounded-xl p-3 sm:p-6">
+                <div
+                  className="rounded-xl overflow-hidden relative group w-full max-w-2xl cursor-pointer bg-[#1a1e28]"
+                  onClick={() => setIsLightboxOpen(true)}
                 >
-                    <ArrowLeft size={22} strokeWidth={1.5} className="group-hover:-translate-x-1 transition-transform" />
-                    <span className="text-lg font-black tracking-tighter uppercase">Photo Details</span>
-                </button>
-            </div>
-
-            <div className="max-w-[1600px] mx-auto pt-8 px-4 md:px-10">
-                <div className="flex flex-col lg:flex-row gap-12 items-start">
-                    
-                    {/* LEFT: Main Content (Image & Actions) */}
-                    <div className="flex-1 min-w-0 bg-dark-800 p-6 md:p-10 rounded-sm shadow-none border border-white/[0.03]">
-                        {/* Main Media Display - Limited to 50% width on Desktop */}
-                        <div className="flex justify-center mb-4">
-                            <div 
-                                className="bg-dark-900 rounded-sm overflow-hidden border border-white/[0.05] relative group shadow-none w-full md:w-1/2 cursor-pointer mx-auto"
-                                onClick={() => setIsLightboxOpen(true)}
-                            >
-                                <img 
-                                    src={imageUrl} 
-                                    className="w-full h-full object-contain transition-transform duration-1000" 
-                                    alt={post?.title || "Main content"} 
-                                />
-                                <div className="absolute top-2 left-2 bg-brand-600 text-white text-[8px] font-black px-2 py-0.5 rounded-sm uppercase tracking-widest shadow-lg">
-                                     PHOTO
-                                </div>
-                                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
-                                     <Maximize2 size={32} className="text-white drop-shadow-lg" />
-                                </div>
-                                <Watermark className="bottom-6 right-6 opacity-40 scale-75" />
-                            </div>
-                        </div>
-
-                        {/* Description & Metadata */}
-                        <div className="py-6 space-y-4">
-                             <div className="flex justify-between items-start">
-                                <div>
-                                    <h1 className="text-3xl font-black text-white uppercase tracking-tighter leading-none mb-2">{post?.title || `Photo #${postId}`}</h1>
-                                    <p className="text-gray-400 text-sm font-medium">{post?.content || "Captured in the moment."}</p>
-                                </div>
-                                <div className="text-right">
-                                    <div className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Uploaded</div>
-                                    <div className="text-white font-bold text-xs">{formatDate(post?.timestamp || Date.now() - 7200000)}</div>
-                                </div>
-                             </div>
-                             
-                             {/* Tags */}
-                             <div className="flex flex-wrap gap-2">
-                                 {['#PHOTOGRAPHY', '#ART', '#DIGITAL', '#VISUAL', '#EXCLUSIVE'].map(tag => (
-                                     <button 
-                                        key={tag} 
-                                        onClick={() => navigate(`/search?q=${tag.replace('#', '')}`)}
-                                        className="bg-dark-700 hover:bg-brand-500 text-gray-300 hover:text-white px-3 py-1.5 rounded-sm text-[9px] font-black transition-all border border-white/5 uppercase tracking-widest"
-                                     >
-                                         {tag}
-                                     </button>
-                                 ))}
-                             </div>
-                        </div>
-
-                        {/* Interactive Bar */}
-                        <div className="flex items-center justify-between py-6 border-t border-b border-white/[0.03]">
-                            <div className="flex items-center gap-8">
-                                <button 
-                                    onClick={() => { setIsLiked(!isLiked); setHeat(h => isLiked ? h-1 : h+1); }}
-                                    className={`flex items-center gap-3 transition-all active:scale-90 hover:scale-110 ${isLiked ? 'text-brand-500' : 'text-white'}`}
-                                >
-                                    <Flame size={24} strokeWidth={1.5} fill={isLiked ? "currentColor" : "none"} />
-                                    <span className="text-xl font-black tabular-nums tracking-tighter text-white">{heat.toLocaleString()}</span>
-                                </button>
-                                <button className="flex items-center gap-2 text-white hover:text-brand-500 transition-all active:scale-90 hover:scale-110">
-                                    <MessageCircle size={24} strokeWidth={1.5} />
-                                    <span className="text-sm font-black tabular-nums">{comments.length}</span>
-                                </button>
-                                <button 
-                                    onClick={() => setTipModalOpen(true)}
-                                    className="flex items-center gap-2 text-white hover:text-brand-500 transition-all active:scale-90 hover:scale-110"
-                                >
-                                    <Gift size={24} strokeWidth={1.5} />
-                                    <span className="text-sm font-black tabular-nums">Tip</span>
-                                </button>
-                            </div>
-                            
-                            <div className="flex items-center gap-4">
-                                <button 
-                                    onClick={() => setIsSaved(!isSaved)}
-                                    className={`transition-all active:scale-90 hover:scale-110 ${isSaved ? 'text-brand-500' : 'text-white'}`}
-                                >
-                                    <Bookmark size={24} strokeWidth={1.5} fill={isSaved ? "currentColor" : "none"} />
-                                </button>
-                                <button className="p-2 text-gray-400 hover:text-white transition-colors rounded-full hover:bg-white/5">
-                                    <Share2 size={24} />
-                                </button>
-                            </div>
-                        </div>
-                        
-                        {/* Discussion */}
-                        <div className="mt-8 pt-4">
-                             <DiscussionSection initialComments={comments} />
-                        </div>
+                  <img
+                    src={imageUrl}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-auto max-h-[70vh] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.01]"
+                    alt={post?.title || 'Photo showcase'}
+                  />
+                  <div className="absolute top-3 left-3 bg-[#151820]/85 text-[#fb8a55] text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider">
+                    Photo
+                  </div>
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-[#151820]/40">
+                    <div className="p-3 rounded-full bg-[#1a1e28]/90 text-white shadow-xl">
+                      <Maximize2 size={24} />
                     </div>
+                  </div>
+                  <Watermark className="bottom-4 right-4 opacity-40 scale-75" />
+                </div>
+              </div>
 
-                    {/* RIGHT: Sidebar (Creator & Context) */}
-                    <div className="w-full lg:w-[350px] space-y-6 shrink-0">
-                         
-                         {/* Collection Context Card (New Feature) */}
-                         {collectionInfo && (
-                             <div 
-                                className="mb-0 bg-dark-800 border border-brand-500/30 rounded-xl p-5 shadow-lg cursor-pointer hover:border-brand-500 transition-colors group"
-                                onClick={() => navigate(`/collection/view/${collectionInfo.id}`)}
-                             >
-                                 <div className="flex items-center gap-2 mb-3 text-brand-500">
-                                     <Package size={16} />
-                                     <span className="text-[10px] font-black uppercase tracking-[0.2em]">Belongs to Collection</span>
-                                 </div>
-                                 <h4 className="text-sm font-bold text-white mb-2 leading-tight group-hover:text-brand-500 transition-colors">{collectionInfo.name}</h4>
-                                 <div className="flex items-center justify-between text-xs text-gray-400 font-medium">
-                                     <span>{collectionInfo.itemsCount} Items</span>
-                                     <span className="text-white font-black">{collectionInfo.price} LSC</span>
-                                 </div>
-                             </div>
-                         )}
-
-                         {/* Creator Info Card */}
-                         <div className="bg-dark-800 border border-white/[0.05] rounded-sm p-6 shadow-none">
-                            <div className="flex items-center gap-5 mb-6 cursor-pointer" onClick={() => navigate(`/profile/${post?.user?.username || `Creator_${postId}`}`)}>
-                                <div className="w-16 h-16 rounded-[5px] bg-gradient-to-br from-brand-main to-purple-600 p-[2px] shadow-none">
-                                    <img src={creatorAvatar} className="w-full h-full rounded-[5px] object-cover border-2 border-dark-800" alt="" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <h3 className="font-black text-white text-lg leading-none truncate mb-2 uppercase  tracking-tighter">{creatorName}</h3>
-                                    <p className="text-[11px] text-gray-500 font-black uppercase tracking-widest flex items-center gap-1">
-                                        <ShieldCheck size={12} className="text-brand-500" /> Verified
-                                    </p>
-                                </div>
-                            </div>
-                            
-                            <button 
-                                onClick={() => navigate(`/profile/${post?.user?.username || `Creator_${postId}`}`)}
-                                className="w-full bg-white text-black hover:bg-brand-500 hover:text-white font-black py-3 rounded-sm text-[10px] uppercase tracking-[0.2em] transition-all border border-white/5 shadow-lg"
-                            >
-                                View Profile
-                            </button>
-
-                             {/* Context Block (Circle/Collection Simulation) */}
-                             <div className="mt-8 pt-6 border-t border-white/5">
-                                 <div className="flex items-center gap-2 mb-4 text-brand-500">
-                                     <Package size={16} />
-                                     <h4 className="text-[9px] font-black uppercase tracking-[0.4em]">In Collection</h4>
-                                 </div>
-                                 <div 
-                                    className="bg-dark-900 p-4 rounded-sm border border-white/5 flex items-center gap-4 cursor-pointer hover:border-brand-500/50 transition-colors"
-                                    onClick={() => navigate('/collection')}
-                                 >
-                                     <div className="w-10 h-10 rounded-[5px] bg-dark-800 flex items-center justify-center border border-white/10">
-                                         <ImageIcon size={20} className="text-gray-500" />
-                                     </div>
-                                     <div>
-                                         <h4 className="text-sm font-bold text-white leading-tight">Visual Arts Vol. 1</h4>
-                                         <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest">12 Items</span>
-                                     </div>
-                                 </div>
-                             </div>
-                         </div>
-                         
-                         {/* Sidebar Ad */}
-                         <AdCard height="h-[300px]" className="w-full rounded-sm shadow-xl" title="Featured Partner" />
-                    </div>
+              {/* Title & Description */}
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight leading-tight">
+                      {post?.title || `Photo #${postId}`}
+                    </h1>
+                    <p className="text-gray-300 text-sm leading-relaxed max-w-2xl">
+                      {post?.content || 'Captured in the moment.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-400 shrink-0 tabular-nums">
+                    <Calendar size={14} className="text-[#fb8a55]" />
+                    <span>{formatDate(post?.timestamp || Date.now() - 7200000)}</span>
+                  </div>
                 </div>
 
-                {/* Explore More Container */}
-                <ExploreMore items={relatedPosts} loading={relatedLoading} onTip={() => {}} onItemClick={(id) => navigate(`/photo/${id}`)} />
+                {/* Tags */}
+                <div className="flex flex-wrap gap-2">
+                  {['PHOTOGRAPHY', 'ART', 'DIGITAL', 'VISUAL', 'EXCLUSIVE'].map((tag) => (
+                    <button
+                      type="button"
+                      key={tag}
+                      onClick={() => navigate(`/search?q=${tag}`)}
+                      className="bg-[#232836] hover:bg-[#fb8a55] text-gray-200 hover:text-[#14161e] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors uppercase tracking-wider whitespace-nowrap"
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Interactive Action Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/5">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isLiked) haptics.like();
+                      else haptics.unlike();
+                      setIsLiked(!isLiked);
+                      setHeat((h) => (isLiked ? h - 1 : h + 1));
+                    }}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-black transition-colors whitespace-nowrap tabular-nums ${
+                      isLiked
+                        ? 'bg-[#fb8a55] text-[#14161e]'
+                        : 'bg-[#232836] text-white hover:bg-[#2d3344]'
+                    }`}
+                  >
+                    <Flame size={18} fill={isLiked ? 'currentColor' : 'none'} />
+                    <span>{heat.toLocaleString()}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => haptics.tap()}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#232836] hover:bg-[#2d3344] text-sm font-bold text-gray-200 transition-colors whitespace-nowrap tabular-nums"
+                  >
+                    <MessageCircle size={18} />
+                    <span>{comments.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptics.tap();
+                      setTipModalOpen(true);
+                    }}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-400 text-sm font-bold transition-colors whitespace-nowrap"
+                  >
+                    <Gift size={18} />
+                    <span>Tip</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsLightboxOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#232836] hover:bg-[#2d3344] text-xs font-bold text-gray-200 uppercase tracking-wider transition-colors whitespace-nowrap"
+                >
+                  <Maximize2 size={15} />
+                  <span>Full View</span>
+                </button>
+              </div>
             </div>
+
+            {/* Discussion */}
+            <div className="bg-[#1a1e28] rounded-2xl p-6">
+              <DiscussionSection initialComments={comments} />
+            </div>
+          </div>
+
+          {/* RIGHT SIDEBAR: Creator & Context */}
+          <div className="w-full lg:w-[350px] space-y-6 shrink-0">
+            {collectionInfo && (
+              <div
+                className="bg-[#1a1e28] hover:bg-[#232836] rounded-2xl p-5 cursor-pointer transition-colors group"
+                onClick={() => navigate(`/collection/view/${collectionInfo.id}`)}
+              >
+                <div className="flex items-center gap-2 mb-2 text-[#fb8a55]">
+                  <Package size={16} />
+                  <span className="text-xs font-black uppercase tracking-wider">Belongs to Collection</span>
+                </div>
+                <h4 className="text-base font-bold text-white mb-2 leading-tight group-hover:text-[#fb8a55] transition-colors">
+                  {collectionInfo.name}
+                </h4>
+                <div className="flex items-center justify-between text-xs text-gray-400 tabular-nums">
+                  <span>{collectionInfo.itemsCount} Items</span>
+                  <span className="text-[#fb8a55] font-black">{collectionInfo.price} LSC</span>
+                </div>
+              </div>
+            )}
+
+            {/* Creator Card */}
+            <div className="bg-[#1a1e28] rounded-2xl p-6 space-y-5">
+              <div
+                className="flex items-center gap-4 cursor-pointer group"
+                onClick={() => navigate(`/profile/${post?.user?.username || `Creator_${postId}`}`)}
+              >
+                <img
+                  src={creatorAvatar}
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 rounded-xl object-cover shrink-0 bg-[#232836]"
+                  alt={creatorName}
+                />
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-white text-lg leading-tight truncate group-hover:text-[#fb8a55] transition-colors">
+                    {creatorName}
+                  </h3>
+                  <p className="text-xs text-[#fb8a55] font-semibold flex items-center gap-1 mt-0.5">
+                    <ShieldCheck size={13} /> Verified Creator
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate(`/profile/${post?.user?.username || `Creator_${postId}`}`)}
+                className="w-full bg-[#fb8a55] hover:bg-[#ffa070] text-[#14161e] font-black py-3 rounded-xl text-xs uppercase tracking-wider transition-colors whitespace-nowrap"
+              >
+                View Profile
+              </button>
+
+              <div className="pt-5 border-t border-white/5">
+                <div className="flex items-center gap-2 mb-3 text-[#fb8a55]">
+                  <Package size={15} />
+                  <h4 className="text-xs font-black uppercase tracking-wider">Featured Collection</h4>
+                </div>
+                <div
+                  className="bg-[#232836] hover:bg-[#2d3344] p-3.5 rounded-xl flex items-center gap-3.5 cursor-pointer transition-colors"
+                  onClick={() => navigate('/collection')}
+                >
+                  <div className="w-10 h-10 rounded-lg bg-[#1a1e28] flex items-center justify-center shrink-0">
+                    <ImageIcon size={18} className="text-[#fb8a55]" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white leading-tight">Visual Arts Vol. 1</h4>
+                    <span className="text-xs text-gray-400 tabular-nums">12 Items</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <AdCard height="h-[280px]" className="w-full rounded-2xl" title="Featured Partner" />
+          </div>
         </div>
-    );
+
+        <ExploreMore
+          items={relatedPosts}
+          loading={relatedLoading}
+          onTip={() => {}}
+          onItemClick={(nextId) => navigate(`/photo/${nextId}`)}
+        />
+      </div>
+    </div>
+  );
 }

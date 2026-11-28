@@ -63,7 +63,7 @@ export const UserCard: React.FC<UserCardProps> = ({ user, onClick, onMessageClic
                         </div>
                     )}
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-[#fc8347] font-black uppercase">
+                <div className="flex items-center gap-1 text-[10px] text-[#fb8a55] font-black uppercase">
                     <span>{user.level ? (4.0 + (user.level / 100)).toFixed(1) : '4.5'}</span>
                     <Star size={10} fill="currentColor" />
                 </div>
@@ -80,7 +80,7 @@ export const UserCard: React.FC<UserCardProps> = ({ user, onClick, onMessageClic
                     </div>
                     <button 
                         onClick={(e) => { e.stopPropagation(); navigate(`/profile/${user.username}`); }}
-                        className="text-gray-400 hover:text-[#fc8347] transition-colors p-1"
+                        className="text-gray-400 hover:text-[#fb8a55] transition-colors p-1"
                     >
                         <UserPlus size={16} />
                     </button>
@@ -107,7 +107,7 @@ export const UserCard: React.FC<UserCardProps> = ({ user, onClick, onMessageClic
             </button>
             <button 
                 onClick={(e) => { e.stopPropagation(); navigate(`/profile/${user.username}`); }}
-                className="flex-1 py-2 rounded-[5px] bg-[#fc8347] text-black text-[9px] font-black uppercase tracking-widest hover:bg-opacity-90 transition-all flex items-center justify-center gap-2"
+                className="flex-1 py-2 rounded-[5px] bg-[#fb8a55] text-black text-[9px] font-black uppercase tracking-widest hover:bg-opacity-90 transition-all flex items-center justify-center gap-2"
             >
                 View Profile
             </button>

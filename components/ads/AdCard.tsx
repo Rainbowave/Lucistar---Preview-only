@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, memo } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { getShatterImage, resolveSafeMediaUrl } from '../../utils/shatterMedia';
 
 interface AdCardProps {
     id?: string;
@@ -23,7 +24,7 @@ const AdCardComponent: React.FC<AdCardProps> = ({
     const hasTrackedImpression = useRef(false);
 
     // Fallback image if none provided
-    const displayImage = imageUrl || `https://picsum.photos/800/400?random=ad${id}`;
+    const displayImage = resolveSafeMediaUrl(imageUrl, `ad_${id}`);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -55,12 +56,13 @@ const AdCardComponent: React.FC<AdCardProps> = ({
     };
 
     return (
-        <article 
-            ref={cardRef} 
-            onClick={handleClick}
-            className={`bg-dark-800 rounded-none overflow-hidden border border-brand-500/20 mb-8 cursor-pointer animate-in fade-in duration-700 group relative hover:border-brand-500/50 transition-all shadow-sm hover:shadow-md ${height} ${className}`}
-            aria-label="Advertisement"
-        >
+        <div className={`mb-8 ${className}`}>
+            <article 
+                ref={cardRef} 
+                onClick={handleClick}
+                className={`bg-transparent rounded-[5px] overflow-hidden border border-white/10 hover:border-white/20 cursor-pointer animate-in fade-in duration-700 group relative transition-all shadow-sm ${height}`}
+                aria-label="Advertisement"
+            >
             {!isVisible ? (
                 <div className="h-full w-full bg-dark-700 animate-pulse"></div>
             ) : (
@@ -78,6 +80,11 @@ const AdCardComponent: React.FC<AdCardProps> = ({
                     <div className="w-full h-full relative">
                         <img 
                             src={displayImage} 
+                            onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = getShatterImage(`ad_${id}`);
+                            }}
+                            referrerPolicy="no-referrer"
                             className="w-full h-full object-cover transition-all duration-700" 
                             alt={title} 
                             loading="lazy" 
@@ -88,7 +95,8 @@ const AdCardComponent: React.FC<AdCardProps> = ({
                     </div>
                 </>
             )}
-        </article>
+            </article>
+        </div>
     );
 };
 

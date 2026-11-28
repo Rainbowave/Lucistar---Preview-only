@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Shield, UserPlus, LogIn, ArrowRight, Globe, Radio, Flame, Crown, X, Users, Loader2 } from 'lucide-react';
 import { AgeGate } from '../../components/auth/AgeGate';
 import { authService } from '../../services/authService';
+import { SHATTER_IMAGES } from '../../utils/shatterMedia';
 
 export default function AuthEntry() {
     const navigate = useNavigate();
@@ -40,7 +41,7 @@ export default function AuthEntry() {
         <div className="min-h-screen bg-dark-900 flex items-center justify-center p-4 relative overflow-hidden font-sans">
             {/* Animated Pattern Background */}
             <div className="absolute top-[-150px] left-[-200px] right-[-200px] bottom-[-150px] z-0 pointer-events-none opacity-20 animate-scroll-bg" style={{ 
-                backgroundImage: 'url(https://picsum.photos/200/150?grayscale&blur=2)', 
+                backgroundImage: `url(${SHATTER_IMAGES.crystal})`, 
                 backgroundSize: '200px 150px' 
             }}></div>
             <div className="absolute inset-0 bg-gradient-to-b from-dark-900/60 via-dark-900/90 to-dark-900 pointer-events-none z-10"></div>

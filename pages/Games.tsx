@@ -11,6 +11,7 @@ import { IconChip } from '../components/GamifiedIcons';
 import { useNavigate } from 'react-router-dom';
 import { ContentHeader } from '../components/ContentHeader';
 import { api } from '../services/api';
+import { SHATTER_IMAGES } from '../utils/shatterMedia';
 
 const GameCard = ({ id, title, desc, icon: Icon, color, image, badge, players, entryCost, multiplier }: any) => {
     const navigate = useNavigate();
@@ -112,14 +113,12 @@ export default function Games() {
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 onFindInterest={() => setFindInterestActive(prev => !prev)}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
                 onCreateClick={() => {}}
                 createLabel="Submit Game"
-                bgImage="https://picsum.photos/seed/gaming/1920/1080?blur=10"
+                bgImage={SHATTER_IMAGES.arena}
             />
 
-            <div className="max-w-[1400px] mx-auto pt-10 px-6 pb-24">
+            <div className="w-full pt-10 px-6 pb-24">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
                 <div className="lg:col-span-8 bg-dark-800 rounded-3xl p-10 border border-white/5 relative overflow-hidden flex flex-col justify-center min-h-[400px] shadow-2xl">
                     <div className="relative z-10">
@@ -165,9 +164,11 @@ export default function Games() {
                             </div>
                             <h2 className="text-2xl font-black text-white uppercase tracking-tighter">{cat.label}</h2>
                         </div>
-                        <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
+                        <div className="columns-1 sm:columns-3 gap-4 space-y-4">
                             {(gamesData as any)[cat.id].map((game: any) => (
-                                <GameCard key={game.id} {...game} />
+                                <div key={game.id} className="break-inside-avoid mb-4 block w-full">
+                                    <GameCard {...game} />
+                                </div>
                             ))}
                         </div>
                     </section>

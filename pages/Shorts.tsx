@@ -10,6 +10,8 @@ import { db } from '../services/db';
 import { Watermark } from '../components/Shared';
 import { useNavigate } from 'react-router-dom';
 import { AdCard } from '../components/ads/AdCard';
+import { getShatterAvatar, getShatterImage } from '../utils/shatterMedia';
+import { haptics } from '../utils/haptics';
 
 interface ShortVideo {
     id: number | string;
@@ -213,7 +215,7 @@ const SingleShort = memo(({
                 <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6 z-20 pointer-events-auto">
                     <div className="flex flex-col items-center gap-1">
                         <button 
-                            onClick={(e) => { e.stopPropagation(); setIsLiked(!isLiked); }}
+                            onClick={(e) => { e.stopPropagation(); if (!isLiked) haptics.like(); else haptics.unlike(); setIsLiked(!isLiked); }}
                             className="w-12 h-12 bg-dark-800/60 hover:bg-dark-700 rounded-full flex items-center justify-center text-white transition-transform hover:scale-110 active:scale-95 group backdrop-blur-sm shadow-none"
                         >
                             <Flame size={28} className={`${isLiked ? 'text-brand-500' : 'text-white'} transition-colors`} fill={isLiked ? "currentColor" : "none"} />
@@ -222,17 +224,17 @@ const SingleShort = memo(({
                     </div>
                     
                     <div className="flex flex-col items-center gap-1">
-                        <button onClick={onComment} className="w-12 h-12 bg-dark-800/60 hover:bg-dark-700 rounded-full flex items-center justify-center text-white transition-transform hover:scale-110 active:scale-95 backdrop-blur-sm shadow-none">
+                        <button onClick={() => { haptics.tap(); onComment(); }} className="w-12 h-12 bg-dark-800/60 hover:bg-dark-700 rounded-full flex items-center justify-center text-white transition-transform hover:scale-110 active:scale-95 backdrop-blur-sm shadow-none">
                             <MessageCircle size={28} />
                         </button>
                         <span className="text-xs font-black text-white tabular-nums drop-shadow-md">{video.comments}</span>
                     </div>
 
-                    <button onClick={onTip} className="w-10 h-10 flex items-center justify-center text-white hover:text-brand-400 transition-transform hover:scale-110 active:scale-95 drop-shadow-md">
+                    <button onClick={() => { haptics.tap(); onTip(); }} className="w-10 h-10 flex items-center justify-center text-white hover:text-brand-400 transition-transform hover:scale-110 active:scale-95 drop-shadow-md">
                         <Gift size={24} />
                     </button>
 
-                    <button className="w-12 h-12 bg-dark-800/60 hover:bg-dark-700 rounded-full flex items-center justify-center text-white transition-transform hover:scale-110 active:scale-95 backdrop-blur-sm shadow-none">
+                    <button onClick={() => haptics.tap()} className="w-12 h-12 bg-dark-800/60 hover:bg-dark-700 rounded-full flex items-center justify-center text-white transition-transform hover:scale-110 active:scale-95 backdrop-blur-sm shadow-none">
                         <Share2 size={28} />
                     </button>
                 </div>
@@ -248,6 +250,7 @@ const SingleShort = memo(({
                                 onClick={async (e) => { 
                                     e.stopPropagation(); 
                                     if (!currentUser || !video.userId) return;
+                                    haptics.tap();
                                     const newState = await db.followUser(currentUser.id, video.userId);
                                     setIsFollowing(newState);
                                 }}
@@ -296,21 +299,21 @@ export default function Videos() {
 
   // Video Visual Hubs - Expanded for new grid
   const VIDEO_HUBS = [
-    { title: "Trending", image: "https://picsum.photos/400/250?random=v1", filter: "Trending" },
-    { title: "Gaming", image: "https://picsum.photos/400/250?random=v2", filter: "Gaming" },
-    { title: "Tech", image: "https://picsum.photos/400/250?random=v3", filter: "Tech" },
-    { title: "Vlog", image: "https://picsum.photos/400/250?random=v4", filter: "Vlog" },
-    { title: "Music", image: "https://picsum.photos/400/250?random=v5", filter: "Music" },
-    { title: "Cinema", image: "https://picsum.photos/400/250?random=v6", filter: "Cinema" },
-    { title: "Sports", image: "https://picsum.photos/400/250?random=v7", filter: "Sports" },
-    { title: "Edu", image: "https://picsum.photos/400/250?random=v8", filter: "Education" },
-    { title: "Comedy", image: "https://picsum.photos/400/250?random=v9", filter: "Comedy" },
-    { title: "News", image: "https://picsum.photos/400/250?random=v10", filter: "News" },
-    { title: "Travel", image: "https://picsum.photos/400/250?random=v11", filter: "Travel" },
-    { title: "Food", image: "https://picsum.photos/400/250?random=v12", filter: "Food" },
-    { title: "ASMR", image: "https://picsum.photos/400/250?random=v13", filter: "ASMR" },
-    { title: "DIY", image: "https://picsum.photos/400/250?random=v14", filter: "DIY" },
-    { title: "Review", image: "https://picsum.photos/400/250?random=v15", filter: "Review" },
+    { title: "Trending", image: getShatterImage('hub_trending'), filter: "Trending" },
+    { title: "Gaming", image: getShatterImage('hub_gaming'), filter: "Gaming" },
+    { title: "Tech", image: getShatterImage('hub_tech'), filter: "Tech" },
+    { title: "Vlog", image: getShatterImage('hub_vlog'), filter: "Vlog" },
+    { title: "Music", image: getShatterImage('hub_music'), filter: "Music" },
+    { title: "Cinema", image: getShatterImage('hub_cinema'), filter: "Cinema" },
+    { title: "Sports", image: getShatterImage('hub_sports'), filter: "Sports" },
+    { title: "Edu", image: getShatterImage('hub_edu'), filter: "Education" },
+    { title: "Comedy", image: getShatterImage('hub_comedy'), filter: "Comedy" },
+    { title: "News", image: getShatterImage('hub_news'), filter: "News" },
+    { title: "Travel", image: getShatterImage('hub_travel'), filter: "Travel" },
+    { title: "Food", image: getShatterImage('hub_food'), filter: "Food" },
+    { title: "ASMR", image: getShatterImage('hub_asmr'), filter: "ASMR" },
+    { title: "DIY", image: getShatterImage('hub_diy'), filter: "DIY" },
+    { title: "Review", image: getShatterImage('hub_review'), filter: "Review" },
   ];
   
   const displayedHubs = isHubsExpanded ? VIDEO_HUBS.slice(0, 15) : VIDEO_HUBS.slice(0, 5);
@@ -327,11 +330,11 @@ export default function Videos() {
           url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
           user: ['Sarah_Noir', 'GamerKing', 'TechWiz', 'ArtVibes', 'FoodieX'][idx % 5],
           userId: `${idx % 5}`,
-          userAvatar: `https://picsum.photos/100/100?random=${idx % 5}`,
+          userAvatar: getShatterAvatar(idx % 5),
           desc: viewMode === 'videos' ? `Episode ${idx + 1}: ${['Ultimate Guide', 'Behind Scenes', 'Live Reaction', 'Tutorial', 'Vlog'].sort(() => 0.5 - Math.random())[0]} - ${['Amazing', 'Shocking', 'Cool', 'Secret', 'Exclusive'].sort(() => 0.5 - Math.random())[0]}` : `Short Clip #${idx}`,
           likes: Math.floor(Math.random() * 10000),
           comments: Math.floor(Math.random() * 500),
-          thumbnail: `https://picsum.photos/1280/720?random=vid_thumb_${idx}`,
+          thumbnail: getShatterImage(`short_vid_${idx}`),
           duration: viewMode === 'videos' ? `${Math.floor(Math.random() * 15) + 2}:${Math.floor(Math.random() * 59).toString().padStart(2, '0')}` : undefined,
           views: `${(Math.random() * 900).toFixed(1)}K`,
           type: viewMode === 'videos' ? 'VIDEO' : 'SHORT',
@@ -366,10 +369,10 @@ export default function Videos() {
       // Mock data related to the current activeCategory or user's feed context
       return Array.from({ length: 10 }).map((_, i) => ({
           id: `rel_vid_${i}`,
-          thumbnail: `https://picsum.photos/200/300?random=rv_${contextTag}_${i}`,
+          thumbnail: getShatterImage(`rv_${contextTag}_${i}`),
           desc: `${contextTag} Clip #${i+1}`,
           user: `Creator_${i}`,
-          userAvatar: `https://picsum.photos/50/50?random=ra_${contextTag}_${i}`,
+          userAvatar: getShatterAvatar(`ra_${contextTag}_${i}`),
           views: `${Math.floor(Math.random() * 50) + 1}K`,
           // Add URL for playback if needed
           url: `https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4`

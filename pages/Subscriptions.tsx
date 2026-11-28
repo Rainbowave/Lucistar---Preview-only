@@ -174,45 +174,45 @@ const PlanCard = ({ title, price, features, icon: Icon, isGold, onSelect, discou
         : 'bg-gradient-to-br from-slate-800/40 to-dark-900';
     const textAccent = isGold ? 'text-yellow-500' : 'text-slate-300';
     const iconBg = isGold ? 'bg-yellow-500 text-black border-yellow-400' : 'bg-slate-300 text-black border-slate-200';
-    const buttonClass = isGold ? 'bg-yellow-500 text-black hover:bg-yellow-400' : 'bg-slate-300 text-black hover:bg-slate-200';
+    const buttonClass = isGold ? 'btn-pride-glow' : 'bg-slate-300 text-black hover:bg-slate-200';
     const glowColor = isGold ? 'bg-yellow-500/10' : 'bg-slate-400/10';
 
     return (
-        <div className={`group relative rounded-3xl transition-all duration-500 overflow-hidden border ${borderClass} ${bgClass} shadow-2xl ${isGold ? 'scale-[1.02]' : ''}`}>
+        <div className={`group relative rounded-2xl transition-all duration-300 overflow-hidden ui-kit-card ${borderClass} ${bgClass}`}>
             {/* Background Glow */}
-            <div className={`absolute top-0 right-0 w-64 h-64 ${glowColor} rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3 pointer-events-none`}></div>
+            <div className={`absolute top-0 right-0 w-48 h-48 ${glowColor} rounded-full blur-[70px] -translate-y-1/2 translate-x-1/3 pointer-events-none`}></div>
 
-            <div className={`h-full w-full p-8 flex flex-col relative z-10`}>
+            <div className={`h-full w-full p-5 flex flex-col relative z-10`}>
                 {isGold && (
-                    <div className="absolute top-6 right-6 bg-yellow-500 text-black px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1">
-                        <Crown size={12} fill="currentColor" /> Creator Choice
+                    <div className="absolute top-4 right-4 bg-yellow-500 text-black px-2.5 py-0.5 rounded-[4px] text-[9px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1">
+                        <Crown size={11} fill="currentColor" /> Creator Choice
                     </div>
                 )}
                 {isSilver && (
-                    <div className="absolute top-6 right-6 bg-slate-300 text-black px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1">
-                        <Star size={12} fill="currentColor" /> Luscious choice
+                    <div className="absolute top-4 right-4 bg-slate-300 text-black px-2.5 py-0.5 rounded-[4px] text-[9px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1">
+                        <Star size={11} fill="currentColor" /> Luscious choice
                     </div>
                 )}
                 
-                <div className="mb-8">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 border shadow-lg ${iconBg}`}>
-                        <Icon size={32} strokeWidth={2} fill={isGold ? "currentColor" : "none"} />
+                <div className="mb-4">
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-3 border shadow-lg ${iconBg}`}>
+                        <Icon size={22} strokeWidth={2} fill={isGold ? "currentColor" : "none"} />
                     </div>
-                    <h3 className={`text-2xl font-black uppercase tracking-tighter ${isGold ? 'text-white' : 'text-gray-200'}`}>{title}</h3>
-                    <div className="mt-4 flex items-baseline gap-1">
-                        <span className={`text-5xl font-black tracking-tighter tabular-nums ${textAccent}`}>{finalPrice} LSC</span>
-                        <span className="text-gray-500 font-bold text-xs uppercase tracking-widest">/ Month</span>
+                    <h3 className={`text-xl font-black uppercase tracking-tighter ${isGold ? 'text-white' : 'text-gray-200'}`}>{title}</h3>
+                    <div className="mt-2 flex items-baseline gap-1">
+                        <span className={`text-3xl font-black tracking-tighter tabular-nums ${textAccent}`}>{finalPrice} LSC</span>
+                        <span className="text-gray-500 font-bold text-[10px] uppercase tracking-widest">/ Month</span>
                     </div>
-                    {discountActive && <div className="text-[10px] font-bold text-green-400 uppercase tracking-widest mt-2 animate-pulse">Seasonal Offer Applied</div>}
+                    {discountActive && <div className="text-[10px] font-bold text-green-400 uppercase tracking-widest mt-1.5">Seasonal Offer Applied</div>}
                 </div>
 
-                <div className="space-y-4 mb-10 flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2 mb-5 flex-1">
                     {features.map((feature: any, i: number) => (
-                        <div key={i} className="flex items-center gap-3">
-                            <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isGold ? 'bg-yellow-500/20 text-yellow-500' : 'bg-slate-500/20 text-slate-300'}`}>
+                        <div key={i} className="flex items-center gap-2">
+                            <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center shrink-0 ${isGold ? 'bg-yellow-500/20 text-yellow-500' : 'bg-slate-500/20 text-slate-300'}`}>
                                 {getFeatureIcon(feature)}
                             </div>
-                            <span className={`text-xs font-bold ${isGold ? 'text-white' : 'text-gray-400'}`}>
+                            <span className={`text-[11px] font-bold truncate ${isGold ? 'text-white' : 'text-gray-300'}`}>
                                 {feature}
                             </span>
                         </div>
@@ -221,9 +221,9 @@ const PlanCard = ({ title, price, features, icon: Icon, isGold, onSelect, discou
 
                 <button 
                     onClick={() => onSelect(title, finalPrice)}
-                    className={`w-full py-4 rounded-xl font-black uppercase tracking-[0.15em] text-xs transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2 ${buttonClass}`}
+                    className={`w-full py-3 rounded-xl font-black uppercase tracking-[0.15em] text-xs transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${isGold ? 'btn-pride-glow' : 'btn-pride-glow opacity-95'}`}
                 >
-                    {isGold ? <Crown size={16} fill="currentColor"/> : <Star size={16} />}
+                    {isGold ? <Crown size={15} fill="currentColor"/> : <Star size={15} fill="currentColor" />}
                     Select {title}
                 </button>
             </div>
@@ -270,27 +270,27 @@ const BoostCard = ({ id, title, price, duration, description, estimation, icon: 
 
     return (
         <div 
-            className="group bg-dark-800/30 border border-white/5 p-6 rounded-3xl hover:border-brand-500/40 transition-all shadow-none relative overflow-hidden flex flex-col h-full"
+            className="group ui-kit-card p-5 rounded-2xl transition-all relative overflow-hidden flex flex-col h-full"
         >
-            <div className={`absolute -top-12 -right-12 w-24 h-24 ${color} opacity-0 group-hover:opacity-10 blur-[40px] transition-opacity`}></div>
+            <div className={`absolute -top-10 -right-10 w-20 h-20 ${color} opacity-0 group-hover:opacity-10 blur-[32px] transition-opacity`}></div>
             
-            <div className="flex flex-col gap-4 mb-4">
+            <div className="flex flex-col gap-2.5 mb-3">
                 <div className="flex items-center justify-between">
-                    <div className={`group-hover:scale-110 transition-transform duration-500 ${color.replace('bg-', 'text-')}`}>
-                        <Icon size={32} strokeWidth={1.5} />
+                    <div className={`group-hover:scale-105 transition-transform duration-300 ${color.replace('bg-', 'text-')}`}>
+                        <Icon size={24} strokeWidth={1.75} />
                     </div>
-                    <div className="text-[10px] font-black text-yellow-500 bg-yellow-500/10 px-3 py-1 rounded-full uppercase tracking-widest border border-yellow-500/20">{duration}</div>
+                    <div className="text-[9px] font-black text-yellow-400 ui-kit-chip px-2.5 py-0.5 rounded-[4px] uppercase tracking-widest border-yellow-500/30">{duration}</div>
                 </div>
-                <h4 className="text-xl font-black text-white tracking-tight leading-tight">{title}</h4>
+                <h4 className="text-base font-black text-white tracking-tight leading-tight">{title}</h4>
             </div>
 
-            <div className="mb-8 flex-1 flex flex-col">
-                <p className="text-gray-500 text-xs font-medium leading-relaxed mb-4">
+            <div className="mb-4 flex-1 flex flex-col">
+                <p className="text-gray-400 text-xs leading-relaxed mb-3">
                     {description}
                 </p>
-                <div className="mt-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 self-start">
-                    <Activity size={12} className={color.replace('bg-', 'text-')} />
-                    <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{estimation}</span>
+                <div className="mt-auto inline-flex items-center gap-2 px-2.5 py-1 rounded-[5px] ui-kit-panel self-start">
+                    <Activity size={11} className={color.replace('bg-', 'text-')} />
+                    <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest">{estimation}</span>
                 </div>
             </div>
 
@@ -352,27 +352,25 @@ const TopUpIndicator = ({ onSelect }: { onSelect: (amount: number, price: string
     const bonus = amount >= 5000 ? Math.floor(amount * 0.15) : amount >= 2000 ? Math.floor(amount * 0.05) : 0;
 
     return (
-        <div className="bg-dark-800 border border-white/5 p-8 rounded-3xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/5 blur-[50px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
-            
+        <div className="ui-kit-card p-5 rounded-2xl relative overflow-hidden group">
             <div className="relative z-10">
-                <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center justify-between mb-4">
                     <div>
-                        <div className="text-[10px] font-black text-yellow-500 uppercase tracking-[0.2em] mb-1">Amount Selection</div>
-                        <h4 className="text-4xl font-black text-white tracking-tighter flex items-baseline gap-2">
-                            {amount.toLocaleString()} <span className="text-yellow-500 text-sm">LSC</span>
+                        <div className="text-[10px] font-black text-yellow-500 uppercase tracking-[0.2em] mb-0.5">Amount Selection</div>
+                        <h4 className="text-3xl font-black text-white tracking-tighter flex items-baseline gap-2 tabular-nums">
+                            {amount.toLocaleString()} <span className="text-yellow-500 text-xs">LSC</span>
                         </h4>
                     </div>
                     <div className="text-right">
-                        <div className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">Total Price</div>
-                        <div className="text-3xl font-black text-white tracking-tighter tabular-nums">{price} LSC</div>
+                        <div className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-0.5">Total Price</div>
+                        <div className="text-2xl font-black text-white tracking-tighter tabular-nums">{price} LSC</div>
                     </div>
                 </div>
 
                 {/* The Indicator / Slider */}
-                <div className="relative h-12 flex items-center mb-8">
+                <div className="relative h-9 flex items-center mb-4">
                     <div className="absolute inset-0 flex items-center">
-                        <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                             <div 
                                 className="h-full bg-gradient-to-r from-yellow-600 to-yellow-400 transition-all duration-300"
                                 style={{ width: `${((amount - 500) / (10000 - 500)) * 100}%` }}
@@ -388,7 +386,6 @@ const TopUpIndicator = ({ onSelect }: { onSelect: (amount: number, price: string
                         onChange={(e) => setAmount(parseInt(e.target.value))}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                     />
-                    {/* Ticks */}
                     <div className="absolute inset-0 flex justify-between items-center pointer-events-none px-1">
                         {[...Array(11)].map((_, i) => (
                             <div key={i} className={`w-0.5 h-2 rounded-full ${amount >= (500 + i * 950) ? 'bg-yellow-500' : 'bg-white/10'}`}></div>
@@ -396,20 +393,20 @@ const TopUpIndicator = ({ onSelect }: { onSelect: (amount: number, price: string
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-6">
+                <div className="flex items-center justify-between gap-4">
                     <div className="flex-1">
                         {bonus > 0 ? (
-                            <div className="flex items-center gap-2 text-green-400 animate-pulse">
-                                <Zap size={14} fill="currentColor" />
+                            <div className="flex items-center gap-2 text-green-400">
+                                <Zap size={13} fill="currentColor" />
                                 <span className="text-[10px] font-black uppercase tracking-widest">+{bonus.toLocaleString()} Bonus Included</span>
                             </div>
                         ) : (
-                            <div className="text-[10px] font-black text-gray-500 uppercase tracking-widest">No bonus for this amount</div>
+                            <div className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Slide to choose bonus tier</div>
                         )}
                     </div>
                     <button 
                         onClick={() => onSelect(amount, price)}
-                        className="px-10 py-3 bg-yellow-500 text-black font-black text-xs uppercase tracking-widest rounded-xl hover:bg-yellow-400 transition-all active:scale-95 shadow-lg shadow-yellow-500/10"
+                        className="px-7 py-2.5 ui-kit-btn-primary font-black text-xs uppercase tracking-widest rounded-xl active:scale-95"
                     >
                         Purchase Now
                     </button>
@@ -506,29 +503,29 @@ export default function Subscriptions() {
     };
 
     return (
-        <div className="w-full min-h-screen bg-dark-900 animate-in fade-in duration-700 pb-40">
+        <div className="w-full min-h-full bg-[#0a0b10] border-x border-white/10 flex flex-col animate-in fade-in duration-500 pb-24">
             {isPaymentModalOpen && paymentDetails && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4 animate-in fade-in duration-300">
-                    <div className="bg-dark-800 border border-white/10 rounded-3xl w-full max-w-md p-8 relative shadow-none">
-                        <button onClick={closePayment} className="absolute top-6 right-6 text-gray-500 hover:text-white transition-colors"><X size={24}/></button>
+                    <div className="ui-kit-surface rounded-2xl w-full max-w-md p-6 relative">
+                        <button onClick={closePayment} className="absolute top-5 right-5 text-gray-500 hover:text-white transition-colors"><X size={20}/></button>
                         
                         {!paymentSuccess ? (
                             <div className="animate-in zoom-in-95 duration-300">
-                                <div className="text-center mb-8">
-                                    <div className="w-20 h-20 bg-brand-500/10 rounded-full flex items-center justify-center mx-auto mb-6 text-brand-500 border border-brand-500/20">
-                                        <CreditCard size={40} />
+                                <div className="text-center mb-6">
+                                    <div className="w-16 h-16 bg-brand-500/10 rounded-full flex items-center justify-center mx-auto mb-4 text-brand-500 border border-brand-500/20">
+                                        <CreditCard size={30} />
                                     </div>
-                                    <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-1">{paymentDetails.item}</h2>
-                                    <p className="text-yellow-500 font-black text-xl tabular-nums">{paymentDetails.price}</p>
+                                    <h2 className="text-xl font-black text-white uppercase tracking-tight mb-1">{paymentDetails.item}</h2>
+                                    <p className="text-yellow-500 font-black text-lg tabular-nums">{paymentDetails.price}</p>
                                 </div>
 
-                                <div className="space-y-3 mb-8">
+                                <div className="space-y-2.5 mb-6">
                                     <button 
                                         onClick={() => setPaymentMethod('card')}
-                                        className={`w-full p-4 rounded-2xl border-2 transition-all flex items-center gap-4 text-left ${paymentMethod === 'card' ? 'border-brand-500 bg-brand-500/5 shadow-none' : 'border-white/5 bg-dark-900 hover:border-white/10'}`}
+                                        className={`w-full p-3.5 rounded-xl border transition-all flex items-center gap-3 text-left ${paymentMethod === 'card' ? 'border-blue-500 bg-blue-500/10' : 'border-white/10 ui-kit-panel hover:border-white/20'}`}
                                     >
-                                        <div className={`p-2 rounded-lg ${paymentMethod === 'card' ? 'bg-brand-500 text-white' : 'bg-dark-800 text-gray-500'}`}>
-                                            <CreditCard size={24} />
+                                        <div className={`p-2 rounded-lg ${paymentMethod === 'card' ? 'bg-blue-500 text-white' : 'bg-dark-800 text-gray-500'}`}>
+                                            <CreditCard size={20} />
                                         </div>
                                         <div>
                                             <div className="font-bold text-sm text-white">Fiat Gateway</div>
@@ -537,10 +534,10 @@ export default function Subscriptions() {
                                     </button>
                                     <button 
                                         onClick={() => setPaymentMethod('crypto')}
-                                        className={`w-full p-4 rounded-2xl border-2 transition-all flex items-center gap-4 text-left ${paymentMethod === 'crypto' ? 'border-orange-500 bg-orange-500/5 shadow-none' : 'border-white/5 bg-dark-900 hover:border-white/10'}`}
+                                        className={`w-full p-3.5 rounded-xl border transition-all flex items-center gap-3 text-left ${paymentMethod === 'crypto' ? 'border-orange-500 bg-orange-500/10' : 'border-white/10 ui-kit-panel hover:border-white/20'}`}
                                     >
                                         <div className={`p-2 rounded-lg ${paymentMethod === 'crypto' ? 'bg-orange-500 text-white' : 'bg-dark-800 text-gray-500'}`}>
-                                            <Bitcoin size={24} />
+                                            <Bitcoin size={20} />
                                         </div>
                                         <div>
                                             <div className="font-bold text-sm text-white">Crypto Pulse</div>
@@ -552,42 +549,42 @@ export default function Subscriptions() {
                                 <button 
                                     onClick={processPayment}
                                     disabled={isProcessing}
-                                    className="w-full bg-white text-black py-4 rounded-2xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 hover:bg-brand-second hover:text-white transition-all shadow-none active:scale-95 disabled:opacity-50"
+                                    className="ui-kit-btn-primary w-full py-3.5 rounded-xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 disabled:opacity-50"
                                 >
-                                    {isProcessing ? <Loader2 size={18} className="animate-spin" /> : 'Confirm Activation'}
+                                    {isProcessing ? <Loader2 size={16} className="animate-spin" /> : 'Confirm Activation'}
                                 </button>
                             </div>
                         ) : (
-                            <div className="text-center py-10 animate-in zoom-in duration-500">
-                                <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-500">
-                                    <CheckCircle size={64} />
+                            <div className="text-center py-8 animate-in zoom-in duration-500">
+                                <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-500">
+                                    <CheckCircle size={48} />
                                 </div>
-                                <h3 className="text-3xl font-black text-white uppercase tracking-tighter mb-2">Activation Successful</h3>
-                                <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mb-8">Account assets successfully updated in your vault.</p>
-                                <button onClick={closePayment} className="w-full bg-white text-black py-4 rounded-2xl font-black uppercase tracking-widest text-xs shadow-none">Go to Home Feed</button>
+                                <h3 className="text-2xl font-black text-white uppercase tracking-tighter mb-2">Activation Successful</h3>
+                                <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mb-6">Account assets successfully updated in your vault.</p>
+                                <button onClick={closePayment} className="w-full ui-kit-btn-primary py-3 rounded-xl font-black uppercase tracking-widest text-xs">Go to Home Feed</button>
                             </div>
                         )}
                     </div>
                 </div>
             )}
 
-            <div className="max-w-6xl mx-auto px-6 pt-16">
-                <div className="text-center mb-16 relative">
-                    <h1 className="text-5xl md:text-7xl font-black text-white mb-6 uppercase tracking-tighter leading-none">
+            <div className="w-full px-5 md:px-8 pt-8 space-y-10">
+                <div className="text-center relative">
+                    <h1 className="text-3xl md:text-5xl font-black text-white mb-3 uppercase tracking-tighter leading-none">
                         Become a <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">LuciStar</span>
                     </h1>
                     <p className="text-gray-400 font-bold uppercase tracking-widest max-w-xl mx-auto text-xs">
                         Unlock elite creator tools, boost your earnings, and experience the platform without limits.
                     </p>
                     {hasDiscount && (
-                        <div className="mt-6 animate-bounce bg-green-500 text-black inline-block px-4 py-1 rounded font-black uppercase text-xs shadow-lg">
+                        <div className="mt-4 bg-green-500 text-black inline-block px-3 py-1 rounded font-black uppercase text-xs shadow-lg">
                              Seasonal Offer Active!
                         </div>
                     )}
                 </div>
 
-                {/* Membership Plans Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-24">
+                {/* Membership Plans Grid (first 3 short tiers removed per request) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
                     {PLANS.map(plan => (
                         <PlanCard 
                             key={plan.id}
@@ -604,55 +601,49 @@ export default function Subscriptions() {
                 </div>
 
                 {/* Coin Packages & Boosts */}
-                <div className="border-t border-white/5 pt-20">
-                    <div className="flex flex-col gap-16">
-                        {/* Coins */}
-                        <div>
-                            <div className="mb-10 text-center">
-                                <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-2 flex items-center justify-center gap-3">
-                                    <Coins className="text-yellow-500" /> Instant Top-up
-                                </h2>
-                                <p className="text-gray-500 text-xs font-bold uppercase tracking-widest">Select your desired amount of LSC points</p>
-                            </div>
-                            
-                            <TopUpIndicator onSelect={handleBuyCoins} />
+                <div className="border-t border-white/10 pt-8 space-y-10">
+                    {/* Coins */}
+                    <div>
+                        <div className="mb-5 text-center">
+                            <h2 className="text-2xl font-black text-white uppercase tracking-tighter mb-1 flex items-center justify-center gap-2.5">
+                                <Coins className="text-yellow-500" size={22} /> Instant Top-up
+                            </h2>
+                            <p className="text-gray-500 text-xs font-bold uppercase tracking-widest">Select your desired amount of LSC points</p>
                         </div>
+                        
+                        <TopUpIndicator onSelect={handleBuyCoins} />
+                    </div>
 
-                        {/* Boosts */}
-                        <div className="pt-10 border-t border-white/5">
-                            <div className="mb-10 text-center">
-                                <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-2 flex items-center justify-center gap-3">
-                                    <Zap className="text-brand-500" /> Additionals
-                                </h2>
-                                <p className="text-gray-500 text-xs font-bold uppercase tracking-widest">Amplify your presence and reach</p>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                                {BOOSTS.map((boost: any) => (
-                                    <BoostCard 
-                                        key={boost.id}
-                                        id={boost.id}
-                                        title={boost.title}
-                                        price={boost.price}
-                                        duration={boost.duration}
-                                        description={boost.description}
-                                        estimation={boost.estimation}
-                                        icon={boost.icon}
-                                        color={boost.color}
-                                        isPurchased={purchasedBoosts.includes(boost.id)}
-                                        isActive={!!activeBoosts[boost.id]}
-                                        timeLeft={activeBoosts[boost.id] || 0}
-                                        onUse={handleUseBoost}
-                                        onSelect={(title: string, price: string, id: number) => openPayment(title, price + ' LSC', 'coins', Number(price), id)}
-                                    />
-                                ))}
-                            </div>
+                    {/* Boosts */}
+                    <div className="pt-8 border-t border-white/10">
+                        <div className="mb-5 text-center">
+                            <h2 className="text-2xl font-black text-white uppercase tracking-tighter mb-1 flex items-center justify-center gap-2.5">
+                                <Zap className="text-brand-500" size={22} /> Additionals
+                            </h2>
+                            <p className="text-gray-500 text-xs font-bold uppercase tracking-widest">Amplify your presence and reach</p>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {BOOSTS.map((boost: any) => (
+                                <BoostCard 
+                                    key={boost.id}
+                                    id={boost.id}
+                                    title={boost.title}
+                                    price={boost.price}
+                                    duration={boost.duration}
+                                    description={boost.description}
+                                    estimation={boost.estimation}
+                                    icon={boost.icon}
+                                    color={boost.color}
+                                    isPurchased={purchasedBoosts.includes(boost.id)}
+                                    isActive={!!activeBoosts[boost.id]}
+                                    timeLeft={activeBoosts[boost.id] || 0}
+                                    onUse={handleUseBoost}
+                                    onSelect={(title: string, price: string, id: number) => openPayment(title, price + ' LSC', 'coins', Number(price), id)}
+                                />
+                            ))}
                         </div>
                     </div>
-                </div>
-                
-                <div className="mt-32 pt-20 border-t border-white/5 flex flex-col items-center opacity-10">
-                    <span className="text-[7px] font-black text-white uppercase tracking-[2em]">Premium Security System v4.2.1 Active</span>
                 </div>
             </div>
         </div>

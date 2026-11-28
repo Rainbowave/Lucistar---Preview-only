@@ -18,11 +18,53 @@ export default defineConfig(({ mode }) => {
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
+          'motion/react': path.resolve(__dirname, './utils/motionShim.tsx'),
         },
-        dedupe: ['react', 'react-dom', 'react-router-dom'],
+        dedupe: [
+          'react',
+          'react-dom',
+          'react-dom/client',
+          'react/jsx-runtime',
+          'react/jsx-dev-runtime',
+          'react-router-dom',
+        ],
       },
       optimizeDeps: {
-        include: ['react', 'react-dom', 'react-router-dom', 'lucide-react'],
+        include: [
+          'react',
+          'react-dom',
+          'react-dom/client',
+          'react/jsx-runtime',
+          'react/jsx-dev-runtime',
+          'react-router-dom',
+          'lucide-react',
+          'firebase/app',
+          'firebase/auth',
+          'firebase/firestore',
+          'recharts',
+          'hls.js',
+          '@google/genai',
+        ],
+      },
+      build: {
+        outDir: 'dist',
+        sourcemap: false,
+        chunkSizeWarningLimit: 2000,
+        rollupOptions: {
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules')) {
+                if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom')) {
+                  return 'vendor-react';
+                }
+                if (id.includes('recharts') || id.includes('lucide-react')) {
+                  return 'vendor-ui';
+                }
+                return 'vendor';
+              }
+            }
+          }
+        }
       }
     };
 });

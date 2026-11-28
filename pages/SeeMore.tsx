@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Megaphone, Hash, TrendingUp, Grid, TrendingDown, Minus } from 'lucide-react';
 import { api } from '../services/api';
 import { db } from '../services/db';
+import { getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 export default function SeeMore() {
     const { type } = useParams();
@@ -124,7 +125,16 @@ export default function SeeMore() {
                                     className="bg-dark-800 rounded-xl overflow-hidden transition-all cursor-pointer group border border-dark-700 hover:border-brand-500 hover:-translate-y-1"
                                 >
                                     <div className="aspect-[3/4] overflow-hidden relative">
-                                        <img src={item.image || item.cover || item.thumbnail || `https://picsum.photos/300/400?random=${i}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="" />
+                                        <img
+                                             src={resolveSafeMediaUrl(item.image || item.cover || item.thumbnail, i)}
+                                             onError={(e) => {
+                                                 e.currentTarget.onerror = null;
+                                                 e.currentTarget.src = getShatterImage(i);
+                                             }}
+                                             referrerPolicy="no-referrer"
+                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                             alt=""
+                                         />
                                         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                                     </div>
                                     <div className="p-3">

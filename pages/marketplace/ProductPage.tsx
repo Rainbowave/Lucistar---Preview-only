@@ -2,20 +2,28 @@
 import React, { useState } from 'react';
 import { ShoppingCart, Star, Share2, Heart, Check, Truck, ShieldCheck, X, Info, User, MessageCircle } from 'lucide-react';
 import { RelatedCarousel } from '../../components/RelatedCarousel';
+import { SHATTER_IMAGES } from '../../utils/shatterMedia';
+
+const productGallery = [
+    SHATTER_IMAGES.collectible,
+    SHATTER_IMAGES.studio,
+    SHATTER_IMAGES.city,
+    SHATTER_IMAGES.comic,
+];
 
 const relatedProducts = [
-    { id: 201, title: "Texture Pack Vol. 2", subtitle: "Assets", image: "https://picsum.photos/300/300?random=201", price: "20.00", type: "product" },
-    { id: 202, title: "Pro Brushes", subtitle: "Tools", image: "https://picsum.photos/300/300?random=202", price: "15.00", type: "product" },
-    { id: 203, title: "Cyberpunk UI Kit", subtitle: "Design", image: "https://picsum.photos/300/300?random=203", price: "45.00", type: "product" },
-    { id: 204, title: "3D Models", subtitle: "Assets", image: "https://picsum.photos/300/300?random=204", price: "60.00", type: "product" },
-    { id: 205, title: "Stream Overlay", subtitle: "Streaming", image: "https://picsum.photos/300/300?random=205", price: "10.00", type: "product" },
-    { id: 206, title: "LUT Pack", subtitle: "Video", image: "https://picsum.photos/300/300?random=206", price: "25.00", type: "product" },
+    { id: 201, title: "Texture Pack Vol. 2", subtitle: "Assets", image: SHATTER_IMAGES.crystal, price: "20.00", type: "product" },
+    { id: 202, title: "Pro Brushes", subtitle: "Tools", image: SHATTER_IMAGES.creative, price: "15.00", type: "product" },
+    { id: 203, title: "Cyberpunk UI Kit", subtitle: "Design", image: SHATTER_IMAGES.city, price: "45.00", type: "product" },
+    { id: 204, title: "3D Models", subtitle: "Assets", image: SHATTER_IMAGES.collectible, price: "60.00", type: "product" },
+    { id: 205, title: "Stream Overlay", subtitle: "Streaming", image: SHATTER_IMAGES.gaming, price: "10.00", type: "product" },
+    { id: 206, title: "LUT Pack", subtitle: "Video", image: SHATTER_IMAGES.studio, price: "25.00", type: "product" },
 ];
 
 export default function ProductPage() {
     const [selectedOption, setSelectedOption] = useState('Standard License');
     const [showToast, setShowToast] = useState(false);
-    const [mainImage, setMainImage] = useState('https://picsum.photos/800/800?random=1');
+    const [mainImage, setMainImage] = useState(productGallery[0]);
 
     const handleAddToCart = () => {
         setShowToast(true);
@@ -40,16 +48,16 @@ export default function ProductPage() {
                 {/* Image Gallery */}
                 <div className="space-y-4">
                     <div className="aspect-square bg-dark-800 rounded-2xl overflow-hidden border border-dark-700 relative group shadow-2xl">
-                        <img src={mainImage} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Product" />
+                        <img src={mainImage} referrerPolicy="no-referrer" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Product" />
                     </div>
                     <div className="grid grid-cols-4 gap-4">
-                        {[1, 11, 12, 13].map(i => (
+                        {productGallery.map((imgUrl, idx) => (
                             <div 
-                                key={i} 
-                                onClick={() => setMainImage(`https://picsum.photos/800/800?random=${i}`)}
-                                className={`aspect-square bg-dark-800 rounded-xl overflow-hidden border cursor-pointer transition-all ${mainImage.includes(`random=${i}`) ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-dark-700 hover:border-brand-500'}`}
+                                key={idx} 
+                                onClick={() => setMainImage(imgUrl)}
+                                className={`aspect-square bg-dark-800 rounded-xl overflow-hidden border cursor-pointer transition-all ${mainImage === imgUrl ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-dark-700 hover:border-brand-500'}`}
                             >
-                                <img src={`https://picsum.photos/800/800?random=${i}`} className="w-full h-full object-cover hover:scale-110 transition-transform duration-500" alt={`Gallery ${i}`} />
+                                <img src={imgUrl} referrerPolicy="no-referrer" className="w-full h-full object-cover hover:scale-110 transition-transform duration-500" alt={`Gallery ${idx + 1}`} />
                             </div>
                         ))}
                     </div>

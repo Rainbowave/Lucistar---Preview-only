@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Heart, Star, Sparkles, Gift, Crown, X, Coins, Loader2 } from 'lucide-react';
 import { api } from '../services/api';
+import { haptics } from '../utils/haptics';
 
 interface TipModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export const TipModal = ({ isOpen, onClose, creatorName }: TipModalProps) => {
       const amount = selectedAmount || Number(customAmount);
       if (!amount || amount <= 0) return;
 
+      haptics.success();
       setIsProcessing(true);
       try {
           await api.post('/transactions/tip', { amount, recipient: creatorName });
@@ -57,7 +59,7 @@ export const TipModal = ({ isOpen, onClose, creatorName }: TipModalProps) => {
           {presets.map((preset) => (
             <button
               key={preset.amount}
-              onClick={() => { setSelectedAmount(preset.amount); setCustomAmount(''); }}
+              onClick={() => { haptics.tap(); setSelectedAmount(preset.amount); setCustomAmount(''); }}
               className={`group flex flex-col items-center justify-center gap-2 p-3 rounded-[5px] border transition-all relative overflow-hidden ${
                 selectedAmount === preset.amount 
                   ? `bg-dark-700 border-transparent ring-2 ring-brand-500 scale-110 z-10` 

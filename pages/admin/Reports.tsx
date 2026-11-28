@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../services/db';
+import { getShatterAvatar, resolveSafeMediaUrl } from '../../utils/shatterMedia';
 
 interface Report {
     id: number;
@@ -71,7 +72,7 @@ export default function AdminReports() {
                 if (!groups[report.user]) {
                     groups[report.user] = {
                         username: report.user,
-                        avatar: `https://picsum.photos/100/100?random=${report.user}`,
+                        avatar: getShatterAvatar(report.user),
                         totalReports: 0,
                         lastReportDate: report.timestamp,
                         highestPriority: 'low',
@@ -339,7 +340,7 @@ export default function AdminReports() {
                                                 ) : (
                                                     <div className="w-10 h-10 bg-black rounded overflow-hidden shrink-0 border border-border">
                                                         {report.contentPreview.startsWith('http') ? (
-                                                            <img src={report.contentPreview} className="w-full h-full object-cover" alt="" />
+                                                            <img src={resolveSafeMediaUrl(report.contentPreview, report.id)} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="" />
                                                         ) : (
                                                             <div className="w-full h-full flex items-center justify-center text-[10px] font-mono text-gray-600 bg-card">N/A</div>
                                                         )}

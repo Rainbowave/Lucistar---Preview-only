@@ -1,5 +1,6 @@
 import React from 'react';
 import { Crown, Users, BarChart2, Ban, Unlock, Eye, ArrowRight } from 'lucide-react';
+import { getShatterAvatar } from '../../utils/shatterMedia';
 
 interface PimpUserCardProps {
     user: any;
@@ -10,9 +11,9 @@ interface PimpUserCardProps {
 export const PimpUserCard: React.FC<PimpUserCardProps> = ({ user, onAction, onNavigate }) => {
     // Mock top recruits for visual if not present
     const topRecruits = user.pimpSettings?.topRecruits || [
-        { id: '1', avatar: `https://picsum.photos/seed/${user.id}1/50` },
-        { id: '2', avatar: `https://picsum.photos/seed/${user.id}2/50` },
-        { id: '3', avatar: `https://picsum.photos/seed/${user.id}3/50` },
+        { id: '1', avatar: getShatterAvatar(`${user.id}_1`) },
+        { id: '2', avatar: getShatterAvatar(`${user.id}_2`) },
+        { id: '3', avatar: getShatterAvatar(`${user.id}_3`) },
     ];
 
     return (

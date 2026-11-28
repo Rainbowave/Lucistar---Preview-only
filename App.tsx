@@ -23,6 +23,8 @@ const Downloads = lazy(() => import('./pages/Downloads'));
 const Videos = lazy(() => import('./pages/Videos')); 
 const Photos = lazy(() => import('./pages/Photos'));
 const Collection = lazy(() => import('./pages/Collection'));
+const LuciStyle = lazy(() => import('./pages/LuciStyle'));
+const LuciStyleDetail = lazy(() => import('./pages/LuciStyleDetail'));
 const CollectionDetail = lazy(() => import('./pages/CollectionDetail')); 
 const MyCollection = lazy(() => import('./pages/marketplace/Orders')); 
 const CollectionGallery = lazy(() => import('./pages/CollectionGallery'));
@@ -37,6 +39,7 @@ const ArcadeAchievements = lazy(() => import('./pages/ArcadeAchievements'));
 const GameDetail = lazy(() => import('./pages/GameDetail'));
 const Leaderboard = lazy(() => import('./pages/games/Leaderboard'));
 const GlobalLeaderboard = lazy(() => import('./pages/Leaderboard'));
+const LeaderboardTagDetail = lazy(() => import('./pages/LeaderboardTagDetail'));
 const Support = lazy(() => import('./pages/Support'));
 const HelpCenter = lazy(() => import('./pages/HelpCenter')); 
 const KnowledgeBook = lazy(() => import('./pages/KnowledgeBook')); 
@@ -62,6 +65,7 @@ const TagFeed = lazy(() => import('./pages/TagFeed'));
 const ManageContent = lazy(() => import('./pages/ManageContent'));
 const Intimacy = lazy(() => import('./pages/Intimacy')); 
 const CreateCircle = lazy(() => import('./pages/CreateCircle'));
+const SparkleStation = lazy(() => import('./pages/SparkleStation'));
 
 // New Experience Modes
 const Dating = lazy(() => import('./pages/Dating'));
@@ -112,7 +116,7 @@ const applySeasonalTheme = (settings: any) => {
     if (!settings?.appearance?.calendar) return;
     
     let themeName = 'Standard';
-    let mainColor = '#fc8347'; // Default Brand
+    let mainColor = '#fb8a55'; // Default Brand (Fox Peach)
     let secondColor = '#e8eaed'; // Default Second
 
     if (settings.appearance.mode === 'manual') {
@@ -162,7 +166,7 @@ const applySeasonalTheme = (settings: any) => {
         case 'New Year':
             mainColor = '#ca8a04'; secondColor = '#cbd5e1'; break;
         default:
-            mainColor = '#fc8347'; secondColor = '#e8eaed'; break;
+            mainColor = '#fb8a55'; secondColor = '#e8eaed'; break;
     }
 
     document.documentElement.style.setProperty('--brand-main', mainColor);
@@ -188,6 +192,21 @@ export default function App() {
         console.log(`[System] Active Seasonal System: ${activeSeason}`);
     }
   }, []);
+
+  // Sync brand tone CSS mode variables (Sanctuary = #FF8A5B/#FFC857, Naughty = crimson red)
+  useEffect(() => {
+    const space = currentUser?.contentPreference === 'adult' ? 'naughty' : 'sanctuary';
+    document.documentElement.dataset.space = space;
+    if (space === 'naughty') {
+      document.documentElement.style.setProperty('--brand-main', '#dc2626');
+      document.documentElement.style.setProperty('--brand-second', '#991b1b');
+      document.documentElement.style.setProperty('--brand-mixed', 'linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%)');
+    } else {
+      document.documentElement.style.setProperty('--brand-main', '#FF8A5B');
+      document.documentElement.style.setProperty('--brand-second', '#FFC857');
+      document.documentElement.style.setProperty('--brand-mixed', 'linear-gradient(135deg, #FF8A5B 0%, #FFC857 100%)');
+    }
+  }, [currentUser?.contentPreference]);
 
   const handleLogin = () => {
     setCurrentUser(authService.getCurrentUser());
@@ -249,13 +268,17 @@ export default function App() {
                               <Route path="/live" element={<Live />} />
                               <Route path="/live/setup" element={<StreamSetup />} /> 
                               <Route path="/videos" element={<Videos />} /> 
+                              <Route path="/shorts" element={<Navigate to="/videos?mode=shorts" replace />} /> 
                               <Route path="/photos" element={<Photos />} />
                               <Route path="/comics" element={<Comics />} />
                               <Route path="/comic/:id" element={<ComicDetail />} />
                               <Route path="/comics/read/:id" element={<ComicReader />} />
                               <Route path="/see-more/:type" element={<SeeMore />} />
                               <Route path="/leaderboard" element={<GlobalLeaderboard />} />
+                              <Route path="/leaderboard/tags/:tag" element={<LeaderboardTagDetail />} />
                               <Route path="/collection" element={<Collection />} />
+                              <Route path="/lucistyle" element={<LuciStyle />} />
+                              <Route path="/lucistyle/:id" element={<LuciStyleDetail />} />
                               <Route path="/collection/view/:id" element={<CollectionDetail />} />
                               <Route path="/collection/orders" element={<MyCollection />} />
                               <Route path="/collection/gallery" element={<CollectionGallery />} />
@@ -265,7 +288,9 @@ export default function App() {
                               <Route path="/random-cam" element={<Navigate to="/random-cam/chat" replace />} />
                               <Route path="/random-cam/:tab" element={<RandomCam />} />
                               <Route path="/arcade" element={<Arcade />} />
-                              <Route path="/arcade/achievements" element={<ArcadeAchievements />} />
+                              <Route path="/arcade/collectables" element={<ArcadeAchievements />} />
+                              <Route path="/arcade/achievements" element={<Navigate to="/arcade/collectables" replace />} />
+                              <Route path="/collectables" element={<Navigate to="/arcade/collectables" replace />} />
                               <Route path="/arcade/:id" element={<GameDetail />} />
                               <Route path="/arcade/history" element={<GameHistory />} />
                               <Route path="/support" element={<Support />} />
@@ -276,6 +301,7 @@ export default function App() {
                               <Route path="/downloads" element={<Downloads />} />
                               <Route path="/subscriptions" element={<Subscriptions />} />
                               <Route path="/referrals" element={<Referrals />} />
+                              <Route path="/sparkle-station" element={<SparkleStation />} />
                               <Route path="/search" element={<Search />} />
                               <Route path="/profile" element={<Navigate to="/profile/me" replace />} />
                               <Route path="/profile/:username/settings" element={<Settings currentUser={currentUser} />} />

@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Lock, Crown } from 'lucide-react';
+import { getShatterAvatar, getShatterImage } from '../utils/shatterMedia';
 
 interface PostCardLockedProps {
     id: number;
@@ -10,50 +11,47 @@ interface PostCardLockedProps {
 
 export const PostCardLocked: React.FC<PostCardLockedProps> = ({ id, price, onUnlock }) => {
     return (
-        <div className="bg-dark-800 rounded-2xl overflow-hidden border border-dark-700 mb-8 shadow-black/20 relative group">
-            {/* Resize Handles */}
-            <div className="absolute top-0 left-0 w-2 h-2 cursor-nw-resize z-50 hover:bg-brand-500/20"></div>
-            <div className="absolute top-0 right-0 w-2 h-2 cursor-ne-resize z-50 hover:bg-brand-500/20"></div>
-            <div className="absolute bottom-0 left-0 w-2 h-2 cursor-sw-resize z-50 hover:bg-brand-500/20"></div>
-            <div className="absolute bottom-0 right-0 w-2 h-2 cursor-se-resize z-50 hover:bg-brand-500/20"></div>
-            
-            <div className="p-4 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gray-700 overflow-hidden">
-                    <img src={`https://picsum.photos/id/${(id * 5) % 100}/100/100`} className="w-full h-full object-cover" alt="User" />
-                </div>
-                <div>
-                    <h4 className="font-bold text-white text-base">Creator {id}</h4>
-                    <span className="text-xs text-gray-500 font-medium">Subscribers Only</span>
-                </div>
-            </div>
-            
-            <div className="relative aspect-video bg-dark-900 overflow-hidden group">
-                {/* Blurred Content */}
-                <img 
-                    src={`https://picsum.photos/800/450?random=${id}`} 
-                    className="w-full h-full object-cover blur-xl scale-110 opacity-50" 
-                    alt="Locked" 
-                />
-                
-                {/* Lock Overlay */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center z-10 p-6 text-center">
-                    <div className="w-16 h-16 bg-dark-800/80 backdrop-blur-md rounded-full flex items-center justify-center text-white mb-4 border border-white/10 shadow-xl">
-                        <Lock size={32} />
+        <div className="mb-8">
+            <div className="bg-transparent rounded-[5px] overflow-hidden border border-white/10 hover:border-white/20 transition-all relative group">
+                <div className="p-4 flex items-center gap-3 border-b border-white/5">
+                    <div className="w-10 h-10 rounded-[5px] bg-white/5 border border-white/10 overflow-hidden">
+                        <img src={getShatterAvatar(`locked_${id}`)} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="User" />
                     </div>
-                    <h3 className="text-xl font-bold text-white mb-2">Exclusive Content</h3>
-                    <p className="text-gray-300 text-sm mb-6 max-w-xs">This post is available for subscribers or by one-time unlock.</p>
-                    
-                    <button 
-                        onClick={onUnlock}
-                        className="bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-brand-900/40 flex items-center gap-2 transition-transform hover:scale-105"
-                    >
-                        <Crown size={18} /> Unlock for {price}
-                    </button>
+                    <div>
+                        <h4 className="font-bold text-white text-sm">Creator {id}</h4>
+                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Subscribers Only</span>
+                    </div>
                 </div>
-            </div>
-            
-            <div className="p-4 bg-dark-800/50 text-center">
-                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider">Premium Access Required</p>
+                
+                <div className="relative aspect-video bg-black/40 overflow-hidden group">
+                    {/* Blurred Content */}
+                    <img 
+                        src={getShatterImage(`locked_${id}`)} 
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover blur-xl scale-110 opacity-30" 
+                        alt="Locked" 
+                    />
+                    
+                    {/* Lock Overlay */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center z-10 p-6 text-center">
+                        <div className="w-14 h-14 bg-white/10 backdrop-blur-md rounded-[5px] flex items-center justify-center text-white mb-3 border border-white/15 shadow-xl">
+                            <Lock size={26} className="text-[#fb8a55]" />
+                        </div>
+                        <h3 className="text-lg font-bold text-white mb-1.5 uppercase tracking-tight">Exclusive Content</h3>
+                        <p className="text-gray-300 text-xs mb-5 max-w-xs font-normal">This post is available for subscribers or by one-time unlock.</p>
+                        
+                        <button 
+                            onClick={onUnlock}
+                            className="bg-white hover:bg-[#fb8a55] text-black hover:text-white font-bold py-2.5 px-6 rounded-[5px] text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all active:scale-95"
+                        >
+                            <Crown size={15} /> Unlock for {price}
+                        </button>
+                    </div>
+                </div>
+                
+                <div className="p-3 bg-white/[0.02] border-t border-white/5 text-center">
+                    <p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Premium Access Required</p>
+                </div>
             </div>
         </div>
     );

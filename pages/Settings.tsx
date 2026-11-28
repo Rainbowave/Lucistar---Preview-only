@@ -14,12 +14,16 @@ import {
     Radio, Filter, EyeOff as HideIcon, Hash, Fingerprint, ShieldEllipsis,
     Smartphone, UploadCloud, Timer, XCircle, BrainCircuit, ArrowLeft,
     CheckSquare, Terminal, LayoutList, BellRing, Rainbow, Activity, Flag, HelpCircle, UserPlus, Smile,
-    Gift, Coffee, Gem, Star, Radar, Compass
+    Gift, Coffee, Gem, Star, Radar, Compass, Trophy
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { User as UserType, NotificationPreferences } from '../types';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { User as UserType, NotificationPreferences, UserPersona } from '../types';
 import { db } from '../services/db';
+import { authService } from '../services/authService';
 import { analyzeVerificationProof } from '../services/geminiService';
+import { DEFAULT_PERSONA, AURA_CONFIGS } from '../components/PersonaModal';
+import { SHATTER_IMAGES, resolveSafeMediaUrl } from '../utils/shatterMedia';
+import { haptics } from '../utils/haptics';
 
 interface SettingsProps {
     currentUser?: UserType;
@@ -62,7 +66,8 @@ interface PricingPlan {
 
 export default function Settings({ currentUser }: SettingsProps) {
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState('profile'); 
+    const [searchParams] = useSearchParams();
+    const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'profile'); 
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
     const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
@@ -125,6 +130,26 @@ export default function Settings({ currentUser }: SettingsProps) {
         avatar: currentUser?.avatarUrl || '',
         background: currentUser?.backgroundUrl || ''
     });
+
+    // Persona Character Data (Custom Avatar & Identity)
+    const [personaData, setPersonaData] = useState<UserPersona>({
+        ...DEFAULT_PERSONA,
+        name: currentUser?.persona?.name || currentUser?.displayName || DEFAULT_PERSONA.name,
+        avatarUrl: currentUser?.persona?.avatarUrl || currentUser?.avatarUrl || DEFAULT_PERSONA.avatarUrl,
+        title: currentUser?.persona?.title || DEFAULT_PERSONA.title,
+        archetype: currentUser?.persona?.archetype || DEFAULT_PERSONA.archetype,
+        expression: currentUser?.persona?.expression || DEFAULT_PERSONA.expression,
+        hairstyle: currentUser?.persona?.hairstyle || DEFAULT_PERSONA.hairstyle,
+        hairColor: currentUser?.persona?.hairColor || DEFAULT_PERSONA.hairColor,
+        outfit: currentUser?.persona?.outfit || DEFAULT_PERSONA.outfit,
+        auraColor: currentUser?.persona?.auraColor || DEFAULT_PERSONA.auraColor,
+        roleDynamic: currentUser?.persona?.roleDynamic || currentUser?.interestProfile?.roleDynamic || DEFAULT_PERSONA.roleDynamic,
+        bio: currentUser?.persona?.bio || currentUser?.description || DEFAULT_PERSONA.bio,
+        catchphrase: currentUser?.persona?.catchphrase || DEFAULT_PERSONA.catchphrase,
+        level: currentUser?.level || DEFAULT_PERSONA.level,
+        stats: currentUser?.persona?.stats || DEFAULT_PERSONA.stats,
+        badges: currentUser?.persona?.badges || DEFAULT_PERSONA.badges
+    });
     
     // Discovery Preferences
     const [discoveryPrefs, setDiscoveryPrefs] = useState({
@@ -163,6 +188,7 @@ export default function Settings({ currentUser }: SettingsProps) {
         allowCrossMode: false,
         ...currentUser?.notificationPreferences
     });
+    const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(() => haptics.isEnabled());
 
     useEffect(() => {
         let interval: any;
@@ -279,10 +305,20 @@ export default function Settings({ currentUser }: SettingsProps) {
             db.updateUser(currentUser!.id, { 
                 ...profileData, 
                 ...privacySettings,
-                // tipIcon removed, saving tipIcons map instead if backend supported
+                persona: personaData,
                 notificationPreferences: notificationSettings,
                 contentPreference: spaceMode === 'naughty' ? 'adult' : spaceMode
             });
+            
+            const stored = authService.getCurrentUser();
+            if (stored) {
+                localStorage.setItem('cv_user', JSON.stringify({ 
+                    ...stored, 
+                    ...profileData, 
+                    persona: personaData,
+                    contentPreference: spaceMode === 'naughty' ? 'adult' : spaceMode
+                }));
+            }
             
             setSuccessMessage(`${section} settings updated.`);
             setTimeout(() => setSuccessMessage(''), 3000);
@@ -357,6 +393,7 @@ export default function Settings({ currentUser }: SettingsProps) {
     // Tabs List for Mobile/Top Nav
     const tabsList = [
         { id: 'profile', label: 'Profile', icon: User },
+        { id: 'persona', label: 'Persona Character', icon: Sparkles },
         { id: 'interests', label: 'Interests', icon: Hash },
         { id: 'alerts', label: 'Alerts', icon: Bell },
         { id: 'privacy', label: 'Privacy', icon: Shield },
@@ -401,29 +438,29 @@ export default function Settings({ currentUser }: SettingsProps) {
                          
                          {/* Mode Switcher inside bar */}
                          <div className="ml-auto flex items-center gap-2 pl-4 border-l border-white/5">
-                            <button 
-                                onClick={() => setSpaceMode('dating')}
-                                className={`p-2 rounded-[5px] transition-all ${spaceMode === 'dating' ? 'bg-brand-second text-black' : 'text-gray-600 hover:text-white'}`}
-                                title="Dating Mode"
-                            >
-                                <Heart size={14} fill={spaceMode === 'dating' ? 'currentColor' : 'none'} />
-                            </button>
-                            <button 
-                                onClick={() => setSpaceMode('naughty')}
-                                className={`p-2 rounded-[5px] transition-all ${spaceMode === 'naughty' ? 'bg-brand-500 text-white' : 'text-gray-600 hover:text-white'}`}
-                                title="Naughty Mode"
-                            >
-                                <Flame size={14} fill={spaceMode === 'naughty' ? 'currentColor' : 'none'} />
-                            </button>
-                         </div>
-                    </div>
+                                <button 
+                                    onClick={() => setSpaceMode('dating')}
+                                    className={`p-2 rounded-[5px] transition-all ${spaceMode === 'dating' ? 'bg-brand-second text-black' : 'text-gray-600 hover:text-white'}`}
+                                    title="Dating Sanctuary"
+                                >
+                                    <Heart size={14} fill={spaceMode === 'dating' ? 'currentColor' : 'none'} />
+                                </button>
+                                <button 
+                                    onClick={() => setSpaceMode('naughty')}
+                                    className={`p-2 rounded-[5px] transition-all ${spaceMode === 'naughty' ? 'bg-red-600 text-white' : 'text-gray-600 hover:text-white'}`}
+                                    title="Naughty Mode"
+                                >
+                                    <Flame size={14} fill={spaceMode === 'naughty' ? 'currentColor' : 'none'} />
+                                </button>
+                             </div>
+                        </div>
 
-                    {activeTab === 'profile' && (
-                        <div className="animate-in fade-in duration-500 bg-dark-800 border border-white/5 rounded-sm p-6 md:p-10">
-                            <h3 className="text-xl font-black text-white mb-10 uppercase tracking-tighter flex items-center gap-3">
-                                {spaceMode === 'naughty' ? <Flame className="text-brand-500" /> : <Heart className="text-brand-second" />} 
-                                {spaceMode === 'naughty' ? 'Naughty Profile' : 'Dating Profile'}
-                            </h3>
+                        {activeTab === 'profile' && (
+                            <div className="animate-in fade-in duration-500 bg-dark-800 border border-white/5 rounded-sm p-6 md:p-10">
+                                <h3 className="text-xl font-black text-white mb-10 uppercase tracking-tighter flex items-center gap-3">
+                                    {spaceMode === 'naughty' ? <Flame className="text-red-500" /> : <Heart className="text-brand-second" />} 
+                                    {spaceMode === 'naughty' ? 'Naughty Profile' : 'Dating Sanctuary Profile'}
+                                </h3>
                             
                             {/* Manage Content Button */}
                             <div className="flex justify-between items-center bg-dark-900 border border-white/5 p-4 rounded-[5px] mb-6">
@@ -443,7 +480,7 @@ export default function Settings({ currentUser }: SettingsProps) {
                                         <button className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity"><Camera size={20}/></button>
                                     </div>
                                     <div className="flex-1 h-24 rounded-sm bg-dark-900 overflow-hidden relative group border border-white/5">
-                                        <img src={profileData.background || 'https://picsum.photos/800/200?random=bg'} className="w-full h-full object-cover opacity-40" alt="" />
+                                        <img src={resolveSafeMediaUrl(profileData.background, 'settings_bg') || SHATTER_IMAGES.studio} referrerPolicy="no-referrer" className="w-full h-full object-cover opacity-40" alt="" />
                                         <button className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity"><ImageIcon size={20}/></button>
                                     </div>
                                 </div>
@@ -474,11 +511,11 @@ export default function Settings({ currentUser }: SettingsProps) {
                                 </div>
                             </SettingRow>
 
-                            <SettingRow label="Bio Description" help={`Set a bio specifically for your ${spaceMode === 'naughty' ? 'Naughty' : 'Dating'} presence.`}>
+                            <SettingRow label="Bio Description" help={`Set a bio specifically for your ${spaceMode === 'naughty' ? 'Naughty' : 'Dating Sanctuary'} presence.`}>
                                 <textarea 
                                     value={spaceMode === 'naughty' ? profileData.naughtyDescription : profileData.description} 
                                     onChange={e => setProfileData({...profileData, [spaceMode === 'naughty' ? 'naughtyDescription' : 'description']: e.target.value})} 
-                                    placeholder={`Tell the ${spaceMode === 'naughty' ? 'Naughty' : 'Dating'} community about yourself...`} 
+                                    placeholder={`Tell the ${spaceMode === 'naughty' ? 'Naughty' : 'Dating Sanctuary'} community about yourself...`} 
                                     className="w-full bg-dark-900 border border-white/5 p-4 text-sm text-white focus:border-brand-500 outline-none min-h-[120px] resize-none" 
                                 />
                             </SettingRow>
@@ -699,6 +736,332 @@ export default function Settings({ currentUser }: SettingsProps) {
                             </div>
                          </div>
                     )}
+
+                    {activeTab === 'persona' && (
+                        <div className="animate-in fade-in duration-500 bg-dark-800 border border-white/5 rounded-sm p-6 md:p-10">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 mb-8 border-b border-white/5 gap-4">
+                                <div>
+                                    <h3 className="text-xl md:text-2xl font-black text-white uppercase tracking-tighter flex items-center gap-3">
+                                        <Sparkles className="text-[#fb8a55]" /> Persona Character Studio
+                                    </h3>
+                                    <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-1">
+                                        Design and customize the character shown when clicking your profile picture
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={() => handleSave('PERSONA')}
+                                    className="px-6 py-2.5 rounded-[5px] bg-[#fb8a55] hover:bg-[#e07038] text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg transition-all"
+                                >
+                                    <Save size={14} /> Save Character
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                {/* Left: Customization Controls (7 cols) */}
+                                <div className="lg:col-span-7 space-y-8">
+                                    {/* Archetype Selector */}
+                                    <div>
+                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3">
+                                            1. Character Archetype
+                                        </label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                            {[
+                                                { id: 'Cyberpunk Muse', icon: Zap, desc: 'Futuristic Glitch' },
+                                                { id: 'Neon Stargazer', icon: Star, desc: 'Cosmic Explorer' },
+                                                { id: 'Gothic Siren', icon: Heart, desc: 'Shadow Velvet' },
+                                                { id: 'Arcade Champion', icon: Trophy, desc: 'Pixel Legend' },
+                                                { id: 'Starlight Rebel', icon: Flame, desc: 'Fierce Energy' },
+                                                { id: 'Solar Deity', icon: Crown, desc: 'Golden Radiance' }
+                                            ].map(arch => {
+                                                const isSel = personaData.archetype === arch.id;
+                                                const IconComp = arch.icon;
+                                                return (
+                                                    <button
+                                                        key={arch.id}
+                                                        onClick={() => setPersonaData({ ...personaData, archetype: arch.id, title: arch.id })}
+                                                        className={`p-3 rounded-[5px] border text-left transition-all ${
+                                                            isSel 
+                                                                ? 'bg-[#fb8a55]/15 border-[#fb8a55] text-white shadow-lg' 
+                                                                : 'bg-dark-900 border-white/5 text-gray-400 hover:text-white hover:border-white/20'
+                                                        }`}
+                                                    >
+                                                        <IconComp size={16} className={isSel ? 'text-[#fb8a55] mb-1.5' : 'text-gray-500 mb-1.5'} />
+                                                        <div className="text-[10px] font-black uppercase tracking-wider text-white truncate">{arch.id}</div>
+                                                        <div className="text-[8px] text-gray-500 font-bold truncate">{arch.desc}</div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    {/* Identity: Name & Title */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                         <div>
+                                             <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                 Character Name
+                                             </label>
+                                             <input
+                                                 type="text"
+                                                 value={personaData.name}
+                                                 onChange={e => setPersonaData({ ...personaData, name: e.target.value })}
+                                                 placeholder="Character Name"
+                                                 className="w-full bg-dark-900 border border-white/10 p-3.5 text-xs text-white focus:border-[#fb8a55] rounded-[5px] outline-none"
+                                             />
+                                         </div>
+                                         <div>
+                                             <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                 Character Title
+                                             </label>
+                                             <input
+                                                 type="text"
+                                                 value={personaData.title}
+                                                 onChange={e => setPersonaData({ ...personaData, title: e.target.value })}
+                                                 placeholder="e.g. Cyber Siren"
+                                                 className="w-full bg-dark-900 border border-white/10 p-3.5 text-xs text-white focus:border-[#fb8a55] rounded-[5px] outline-none"
+                                             />
+                                         </div>
+                                    </div>
+
+                                    {/* Aura Field Selector */}
+                                    <div>
+                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3">
+                                            2. Aura & Glow Energy
+                                        </label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                            {Object.entries(AURA_CONFIGS).map(([key, aura]) => {
+                                                const isSel = personaData.auraColor === key;
+                                                return (
+                                                    <button
+                                                        key={key}
+                                                        onClick={() => setPersonaData({ ...personaData, auraColor: key })}
+                                                        className={`p-2.5 rounded-[5px] border text-left flex items-center gap-2.5 transition-all ${
+                                                            isSel
+                                                                ? `bg-black/60 ${aura.border} shadow-lg`
+                                                                : 'bg-dark-900 border-white/5 hover:border-white/20'
+                                                        }`}
+                                                    >
+                                                        <div className={`w-4 h-4 rounded-full border border-white/30 bg-gradient-to-tr ${aura.bgGradient}`} />
+                                                        <span className={`text-[10px] font-black uppercase tracking-wider truncate ${isSel ? 'text-white' : 'text-gray-400'}`}>
+                                                            {aura.name}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    {/* Facial Expression & Personality Dynamic */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-2">
+                                                Facial Expression
+                                            </label>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {['Confident Smirk', 'Playful Wink', 'Fierce Gaze', 'Gentle Smile', 'Cool Calm'].map(exp => (
+                                                    <button
+                                                        key={exp}
+                                                        onClick={() => setPersonaData({ ...personaData, expression: exp })}
+                                                        className={`px-3 py-1.5 rounded-[4px] text-[9px] font-black uppercase tracking-wider transition-all border ${
+                                                            personaData.expression === exp
+                                                                ? 'bg-[#fb8a55] text-black border-[#fb8a55]'
+                                                                : 'bg-dark-900 text-gray-400 border-white/5 hover:text-white'
+                                                        }`}
+                                                    >
+                                                        {exp}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-2">
+                                                Role Dynamic
+                                            </label>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {['Switch Dynamic', 'Dominant Force', 'Soft Sweetheart', 'Enigmatic Rebel', 'Playful Muse'].map(dyn => (
+                                                    <button
+                                                        key={dyn}
+                                                        onClick={() => setPersonaData({ ...personaData, roleDynamic: dyn })}
+                                                        className={`px-3 py-1.5 rounded-[4px] text-[9px] font-black uppercase tracking-wider transition-all border ${
+                                                            personaData.roleDynamic === dyn
+                                                                ? 'bg-white text-black border-white'
+                                                                : 'bg-dark-900 text-gray-400 border-white/5 hover:text-white'
+                                                        }`}
+                                                    >
+                                                        {dyn}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Styling: Hairstyle, Hair Color & Outfit */}
+                                    <div className="space-y-4 pt-4 border-t border-white/5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                    Hairstyle
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={personaData.hairstyle}
+                                                    onChange={e => setPersonaData({ ...personaData, hairstyle: e.target.value })}
+                                                    placeholder="Hairstyle (e.g. Neon Flame Bob)"
+                                                    className="w-full bg-dark-900 border border-white/10 p-3 text-xs text-white focus:border-[#fb8a55] rounded-[5px] outline-none"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                    Hair Color
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={personaData.hairColor}
+                                                    onChange={e => setPersonaData({ ...personaData, hairColor: e.target.value })}
+                                                    placeholder="Hair Color (e.g. Sunset Orange)"
+                                                    className="w-full bg-dark-900 border border-white/10 p-3 text-xs text-white focus:border-[#fb8a55] rounded-[5px] outline-none"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                Outfit & Aesthetic
+                                            </label>
+                                            <div className="flex flex-wrap gap-2">
+                                                {['Holographic Streetwear', 'Cyber Tech Armor', 'Velvet Noir', 'Casual Denim', 'Stellar Royalty'].map(out => (
+                                                    <button
+                                                        key={out}
+                                                        onClick={() => setPersonaData({ ...personaData, outfit: out })}
+                                                        className={`px-3 py-1.5 rounded-[4px] text-[9px] font-black uppercase tracking-wider transition-all border ${
+                                                            personaData.outfit === out
+                                                                ? 'bg-[#fb8a55] text-black border-[#fb8a55]'
+                                                                : 'bg-dark-900 text-gray-400 border-white/5 hover:text-white'
+                                                        }`}
+                                                    >
+                                                        {out}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Catchphrase & Bio */}
+                                    <div className="space-y-4 pt-4 border-t border-white/5">
+                                        <div>
+                                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                Catchphrase / Tagline
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={personaData.catchphrase}
+                                                onChange={e => setPersonaData({ ...personaData, catchphrase: e.target.value })}
+                                                placeholder='e.g. "Ignite the dark with unapologetic color."'
+                                                className="w-full bg-dark-900 border border-white/10 p-3 text-xs text-white focus:border-[#fb8a55] rounded-[5px] outline-none"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                                                Persona Bio & Lore
+                                            </label>
+                                            <textarea
+                                                value={personaData.bio}
+                                                onChange={e => setPersonaData({ ...personaData, bio: e.target.value })}
+                                                placeholder="Character backstory, quirks, and lore..."
+                                                className="w-full bg-dark-900 border border-white/10 p-3 text-xs text-white focus:border-[#fb8a55] rounded-[5px] outline-none min-h-[90px] resize-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Right: Live Holographic Card Preview (5 cols) */}
+                                <div className="lg:col-span-5 sticky top-28 space-y-4">
+                                    <div className="flex items-center justify-between px-1">
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-[#fb8a55] flex items-center gap-1.5">
+                                            <Sparkles size={12} /> Live Persona Card Preview
+                                        </span>
+                                        <span className="text-[8px] font-mono font-bold text-gray-500 uppercase">
+                                            Updates in real-time
+                                        </span>
+                                    </div>
+
+                                    {/* Preview Card */}
+                                    {(() => {
+                                        const aura = AURA_CONFIGS[personaData.auraColor] || AURA_CONFIGS.rainbow;
+                                        return (
+                                            <div className={`w-full rounded-[10px] border ${aura.border} ${aura.glow} bg-gradient-to-b ${aura.bgGradient} p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl`}>
+                                                <div className="flex items-start gap-4 mb-4">
+                                                    <div className="w-24 h-24 rounded-[6px] overflow-hidden border border-white/20 shrink-0 shadow-lg relative">
+                                                        <img src={personaData.avatarUrl || currentUser?.avatarUrl} className="w-full h-full object-cover" alt="" />
+                                                        <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[7px] font-black uppercase text-white">
+                                                            {personaData.expression}
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="text-[9px] font-black uppercase tracking-wider text-[#fb8a55] flex items-center gap-1">
+                                                            <Crown size={10} /> {personaData.archetype}
+                                                        </div>
+                                                        <h4 className="text-lg font-black text-white uppercase tracking-tight truncate leading-tight mt-0.5">
+                                                            {personaData.name}
+                                                        </h4>
+                                                        <p className={`text-[10px] font-bold uppercase tracking-wider ${aura.text}`}>
+                                                            {personaData.title}
+                                                        </p>
+                                                        <div className="mt-2 flex flex-wrap gap-1">
+                                                            <span className="text-[8px] font-bold px-1.5 py-0.5 bg-white/10 rounded text-gray-200">
+                                                                {personaData.roleDynamic}
+                                                            </span>
+                                                            <span className="text-[8px] font-bold px-1.5 py-0.5 bg-black/50 rounded text-gray-400">
+                                                                {personaData.hairstyle}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <p className="text-xs text-gray-300 italic mb-4 line-clamp-2">
+                                                    {personaData.catchphrase}
+                                                </p>
+
+                                                <div className="pt-3 border-t border-white/10 space-y-2">
+                                                    <div className="flex justify-between text-[8px] font-black uppercase text-gray-400">
+                                                        <span>Charm & Magnetism</span>
+                                                        <span className="text-pink-400">{personaData.stats.charm}%</span>
+                                                    </div>
+                                                    <div className="w-full h-1.5 bg-black/50 rounded-full overflow-hidden">
+                                                        <div className="h-full bg-gradient-to-r from-pink-500 to-rose-400" style={{ width: `${personaData.stats.charm}%` }} />
+                                                    </div>
+
+                                                    <div className="flex justify-between text-[8px] font-black uppercase text-gray-400 pt-1">
+                                                        <span>Heat Power</span>
+                                                        <span className="text-orange-400">{personaData.stats.heatPower}%</span>
+                                                    </div>
+                                                    <div className="w-full h-1.5 bg-black/50 rounded-full overflow-hidden">
+                                                        <div className="h-full bg-gradient-to-r from-orange-500 to-amber-400" style={{ width: `${personaData.stats.heatPower}%` }} />
+                                                    </div>
+                                                </div>
+
+                                                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[8px] text-gray-400 font-bold uppercase">
+                                                    <span>LVL {personaData.level || 68}</span>
+                                                    <span className="text-[#fb8a55] flex items-center gap-1">
+                                                        <Sparkles size={8} /> Active Persona
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
+
+                                    <button
+                                        onClick={() => handleSave('PERSONA')}
+                                        className="w-full py-3 rounded-[5px] bg-white hover:bg-[#fb8a55] hover:text-white text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-xl transition-all"
+                                    >
+                                        <Save size={14} /> Save Persona Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     
                     {activeTab === 'alerts' && (
                         <div className="animate-in fade-in duration-500 bg-dark-800 border border-white/5 rounded-sm p-6 md:p-10">
@@ -790,6 +1153,18 @@ export default function Settings({ currentUser }: SettingsProps) {
                                         active={notificationSettings.allowCrossMode} 
                                         onClick={() => handleNotificationToggle('allowCrossMode')} 
                                         icon={ShieldAlert}
+                                    />
+                                    <ToggleRow 
+                                        label="Mobile Haptic Feedback" 
+                                        desc="Tactile vibration feedback when liking, commenting, or interacting with posts on mobile." 
+                                        active={hapticsEnabled} 
+                                        onClick={() => {
+                                            const next = !hapticsEnabled;
+                                            setHapticsEnabled(next);
+                                            haptics.setEnabled(next);
+                                            if (next) haptics.success();
+                                        }} 
+                                        icon={Smartphone}
                                     />
                                 </div>
                             </div>

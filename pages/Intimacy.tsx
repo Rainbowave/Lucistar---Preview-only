@@ -20,27 +20,28 @@ import {
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, 
     ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell 
 } from 'recharts';
+import { getShatterAvatar } from '../utils/shatterMedia';
 
 const GroupCard = ({ id, name, members, image, isPrivate, onClick, isJoined }: any) => (
     <div 
         onClick={onClick}
-        className={`bg-dark-800 border border-white/5 rounded-lg p-3 flex items-center gap-4 cursor-pointer group hover:border-brand-500/30 transition-all ${isJoined ? 'border-brand-500/30 bg-brand-900/10' : ''}`}
+        className={`bg-[#1a1e28] rounded-lg p-3 flex items-center gap-4 cursor-pointer group hover:bg-[#232836] transition-all ${isJoined ? 'bg-pink-500/15 ring-1 ring-pink-500/40' : ''}`}
     >
-        <div className="relative w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-brand-500 to-purple-600 shrink-0">
-            <img src={image} className="w-full h-full rounded-full object-cover border-2 border-dark-900" alt={name} />
+        <div className="relative w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-pink-500 to-rose-400 shrink-0">
+            <img src={image} referrerPolicy="no-referrer" className="w-full h-full rounded-full object-cover" alt={name} />
             {isPrivate && (
-                <div className="absolute -bottom-1 -right-1 bg-dark-900 rounded-full p-1 border border-white/10">
-                    <Lock size={8} className="text-gray-400" />
+                <div className="absolute -bottom-1 -right-1 bg-[#14161e] rounded-full p-1">
+                    <Lock size={8} className="text-pink-300" />
                 </div>
             )}
         </div>
         <div className="flex-1 min-w-0">
             <h4 className="font-bold text-white text-sm truncate">{name}</h4>
-            <div className="flex items-center gap-2 text-[9px] text-gray-500 font-bold uppercase tracking-wide mt-0.5">
+            <div className="flex items-center gap-2 text-[9px] text-gray-400 font-bold uppercase tracking-wide mt-0.5 tabular-nums">
                 <Users size={10} /> {members.toLocaleString()}
             </div>
         </div>
-        {isJoined && <CheckCircle size={14} className="text-brand-500" />}
+        {isJoined && <CheckCircle size={14} className="text-pink-400" />}
     </div>
 );
 
@@ -101,7 +102,7 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                 {/* Back Button */}
                 <button 
                     onClick={onClose} 
-                    className="absolute top-6 left-6 z-20 bg-black/40 hover:bg-black/60 backdrop-blur-md p-2 rounded-full text-white transition-colors border border-white/10"
+                    className="absolute top-6 left-6 z-20 bg-[#14161e]/75 hover:bg-pink-500/30 backdrop-blur-md p-2 rounded-full text-white transition-colors"
                 >
                     <ChevronLeft size={20} />
                 </button>
@@ -109,15 +110,15 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                 {/* Group Info Overlay */}
                 <div className="absolute bottom-0 left-0 right-0 p-8 z-20 flex flex-wrap items-end justify-between gap-6">
                     <div className="flex items-end gap-6">
-                        <div className="w-32 h-32 rounded-xl border-4 border-dark-900 overflow-hidden shadow-2xl relative bg-dark-800">
-                            <img src={group.image} className="w-full h-full object-cover" alt="Avatar" />
+                        <div className="w-32 h-32 rounded-xl overflow-hidden shadow-2xl relative bg-[#1a1e28]">
+                            <img src={group.image} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="Avatar" />
                         </div>
                         <div className="mb-2">
                             <h1 className="text-4xl font-black text-white uppercase tracking-tighter mb-2">{group.name}</h1>
                             <div className="flex items-center gap-4 text-xs font-bold text-gray-300">
-                                <span className="flex items-center gap-1"><Users size={14} className="text-brand-500" /> {group.members.toLocaleString()} Members</span>
-                                <span className="flex items-center gap-1"><Activity size={14} className="text-green-500" /> Very Active</span>
-                                {group.isPrivate && <span className="flex items-center gap-1"><Lock size={14} className="text-yellow-500" /> Private</span>}
+                                <span className="flex items-center gap-1"><Users size={14} className="text-pink-400" /> {group.members.toLocaleString()} Members</span>
+                                <span className="flex items-center gap-1"><Activity size={14} className="text-green-400" /> Very Active</span>
+                                {group.isPrivate && <span className="flex items-center gap-1"><Lock size={14} className="text-pink-300" /> Private</span>}
                             </div>
                         </div>
                     </div>
@@ -125,7 +126,7 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                         {isAdmin && (
                             <button 
                                 onClick={() => setIsEditModalOpen(true)}
-                                className="p-3 bg-dark-800 hover:bg-dark-700 text-gray-400 hover:text-white rounded-xl border border-white/10 transition-all"
+                                className="p-3 bg-[#232836] hover:bg-pink-500/20 text-gray-300 hover:text-white rounded-xl transition-all"
                                 title="Edit Circle"
                             >
                                 <Settings size={20} />
@@ -137,32 +138,32 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
 
             {/* Edit Circle Modal */}
             {isEditModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                    <div className="bg-dark-900 border border-white/10 rounded-2xl p-8 w-full max-w-lg animate-in zoom-in-95">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+                    <div className="bg-[#1a1e28] rounded-2xl p-8 w-full max-w-lg animate-in zoom-in-95">
                         <div className="flex justify-between items-center mb-6">
                             <h2 className="text-xl font-black text-white uppercase tracking-tighter">Edit Circle Settings</h2>
-                            <button onClick={() => setIsEditModalOpen(false)} className="text-gray-500 hover:text-white"><MoreHorizontal size={20}/></button>
+                            <button onClick={() => setIsEditModalOpen(false)} className="text-gray-400 hover:text-white"><MoreHorizontal size={20}/></button>
                         </div>
                         <div className="space-y-4">
                             <div>
-                                <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 block">Circle Name</label>
-                                <input type="text" defaultValue={group.name} className="w-full bg-dark-800 border border-white/5 rounded-lg px-4 py-3 text-white focus:border-brand-500 outline-none transition-all" />
+                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Circle Name</label>
+                                <input type="text" defaultValue={group.name} className="w-full bg-[#232836] rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-pink-500 outline-none transition-all" />
                             </div>
                             <div>
-                                <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 block">Description</label>
-                                <textarea rows={3} className="w-full bg-dark-800 border border-white/5 rounded-lg px-4 py-3 text-white focus:border-brand-500 outline-none transition-all resize-none">Welcome to the {group.name}. This space is dedicated to open expression, mutual respect, and connecting with like-minded individuals.</textarea>
+                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Description</label>
+                                <textarea rows={3} className="w-full bg-[#232836] rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-pink-500 outline-none transition-all resize-none" defaultValue={`Welcome to the ${group.name}. This space is dedicated to open expression, mutual respect, and connecting with like-minded individuals.`} />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 block">Privacy</label>
-                                    <select className="w-full bg-dark-800 border border-white/5 rounded-lg px-4 py-3 text-white outline-none">
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Privacy</label>
+                                    <select defaultValue={group.isPrivate ? 'Private' : 'Public'} className="w-full bg-[#232836] rounded-lg px-4 py-3 text-white outline-none">
                                         <option>Public</option>
-                                        <option selected={group.isPrivate}>Private</option>
+                                        <option>Private</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 block">Category</label>
-                                    <select className="w-full bg-dark-800 border border-white/5 rounded-lg px-4 py-3 text-white outline-none">
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Category</label>
+                                    <select className="w-full bg-[#232836] rounded-lg px-4 py-3 text-white outline-none">
                                         <option>Social</option>
                                         <option>Art</option>
                                         <option>Support</option>
@@ -171,8 +172,8 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                             </div>
                         </div>
                         <div className="flex gap-4 mt-8">
-                            <button onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 rounded-xl border border-white/10 text-xs font-bold text-gray-400 hover:text-white hover:bg-white/5 transition-all uppercase tracking-widest">Cancel</button>
-                            <button onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black uppercase tracking-widest transition-all">Save Changes</button>
+                            <button onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 rounded-xl bg-[#232836] text-xs font-bold text-gray-300 hover:text-white transition-all uppercase tracking-widest whitespace-nowrap">Cancel</button>
+                            <button onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 rounded-xl bg-pink-500 hover:bg-pink-400 text-white text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap">Save Changes</button>
                         </div>
                     </div>
                 </div>
@@ -184,20 +185,20 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                 {/* Left: Main Content (3 Cols) */}
                 <div className="lg:col-span-3">
                     <div className="flex items-center justify-between mb-6">
-                         <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+                         <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                              {['Group Feed', 'Discussions', 'Circle Info', 'Moderators'].map(tab => (
                                  <button 
                                     key={tab} 
                                     onClick={() => setActiveTab(tab)}
-                                    className={`text-xs font-bold uppercase tracking-widest pb-1 border-b-2 transition-colors whitespace-nowrap ${activeTab === tab ? 'text-brand-500 border-brand-500' : 'text-gray-500 border-transparent hover:text-white'}`}
+                                    className={`text-xs font-bold uppercase tracking-widest px-3.5 py-2 rounded-[5px] transition-colors whitespace-nowrap ${activeTab === tab ? 'text-white bg-pink-500' : 'text-gray-400 bg-[#1a1e28] hover:text-white'}`}
                                  >
                                      {tab}
                                  </button>
                              ))}
                          </div>
                          {activeTab === 'Group Feed' && (
-                             <div className="flex items-center gap-2 text-gray-500 text-[10px] font-bold uppercase tracking-widest">
-                                 Sort by <span className="text-white flex items-center gap-1 cursor-pointer">{sort} <ChevronDown size={12}/></span>
+                             <div className="flex items-center gap-2 text-gray-400 text-[10px] font-bold uppercase tracking-widest">
+                                 Sort by <span className="text-pink-400 flex items-center gap-1 cursor-pointer">{sort} <ChevronDown size={12}/></span>
                              </div>
                          )}
                     </div>
@@ -321,7 +322,7 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                                         <p className="text-xs text-gray-400 mb-4 leading-relaxed">{item.content}</p>
                                         <div className="flex items-center justify-between pt-4 border-t border-white/5">
                                             <div className="flex items-center gap-2">
-                                                <img src={`https://picsum.photos/50/50?random=${item.author}`} className="w-6 h-6 rounded-full border border-white/10" alt="" />
+                                                <img src={getShatterAvatar(item.author)} referrerPolicy="no-referrer" className="w-6 h-6 rounded-full border border-white/10" alt="" />
                                                 <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{item.author}</span>
                                             </div>
                                             <button className="flex items-center gap-1.5 text-[10px] font-black text-brand-500 uppercase tracking-widest hover:text-white transition-colors">
@@ -400,7 +401,7 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                                      <div className="space-y-3">
                                          {[1, 2, 3].map(i => (
                                              <div key={i} className="flex items-center gap-3 p-2 hover:bg-white/5 rounded-lg transition-colors cursor-pointer">
-                                                 <img src={`https://picsum.photos/50/50?random=admin${i}`} className="w-8 h-8 rounded-full border border-white/10" alt="" />
+                                                 <img src={getShatterAvatar(`admin_${i}`)} referrerPolicy="no-referrer" className="w-8 h-8 rounded-full border border-white/10" alt="" />
                                                  <div>
                                                      <div className="text-xs font-bold text-white">Admin_User_{i}</div>
                                                      <div className="text-[9px] text-gray-500 uppercase tracking-wider">Circle Leader</div>
@@ -429,9 +430,9 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {[
-                                    { name: 'Admin_Sarah', role: 'Circle Leader', avatar: 'https://picsum.photos/100/100?random=mod1', bio: 'Passionate about building safe spaces.' },
-                                    { name: 'Mod_Art', role: 'Content Moderator', avatar: 'https://picsum.photos/100/100?random=mod2', bio: 'Art enthusiast and community guardian.' },
-                                    { name: 'Gamer_Joe', role: 'Event Coordinator', avatar: 'https://picsum.photos/100/100?random=mod3', bio: 'Organizing the best weekly mixers.' },
+                                    { name: 'Admin_Sarah', role: 'Circle Leader', avatar: getShatterAvatar('mod1'), bio: 'Passionate about building safe spaces.' },
+                                    { name: 'Mod_Art', role: 'Content Moderator', avatar: getShatterAvatar('mod2'), bio: 'Art enthusiast and community guardian.' },
+                                    { name: 'Gamer_Joe', role: 'Event Coordinator', avatar: getShatterAvatar('mod3'), bio: 'Organizing the best weekly mixers.' },
                                 ].map((mod, i) => (
                                     <div key={i} className="bg-dark-800 border border-white/5 rounded-xl p-6 flex flex-col items-center text-center group hover:border-brand-500/30 transition-all">
                                         <div className="relative mb-4">
@@ -456,10 +457,10 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
 
                 {/* Right: Info Sidebar (1 Col) - Simplified */}
                 <div className="lg:col-span-1 space-y-6">
-                    <div className="bg-dark-800 border border-white/5 rounded-xl p-6 sticky top-24">
+                    <div className="bg-[#1a1e28] border border-white/5 rounded-xl p-6 sticky top-24">
                         <button 
                             onClick={handleJoin}
-                            className={`w-full mb-6 py-3 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg transition-all ${isJoined ? 'bg-dark-700 text-white border border-white/20' : 'bg-brand-600 text-white hover:bg-brand-500'}`}
+                            className={`w-full mb-6 py-3 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg transition-all whitespace-nowrap ${isJoined ? 'bg-[#232836] text-pink-300' : 'bg-pink-500 text-white hover:bg-pink-400'}`}
                         >
                             {isJoined ? 'Joined' : 'Join Circle'}
                         </button>
@@ -467,35 +468,35 @@ const GroupDetailView = ({ group, onClose }: { group: any, onClose: () => void }
                         <h4 className="text-xs font-black text-white uppercase tracking-widest mb-4">Quick Stats</h4>
                         <div className="space-y-4">
                               <div className="flex justify-between items-center text-xs">
-                                 <span className="text-gray-500">Active Ratio</span>
-                                 <span className="text-brand-500 font-bold">84%</span>
+                                 <span className="text-gray-400">Active Ratio</span>
+                                 <span className="text-pink-400 font-bold tabular-nums">84%</span>
                              </div>
                              <div className="flex justify-between items-center text-xs">
-                                 <span className="text-gray-500">Established</span>
+                                 <span className="text-gray-400">Established</span>
                                  <span className="text-white font-bold">Oct 2024</span>
                              </div>
                              <div className="flex justify-between items-center text-xs">
-                                 <span className="text-gray-500">Access</span>
-                                 <span className="text-yellow-500 font-bold uppercase">{group.isPrivate ? 'Private' : 'Public'}</span>
+                                 <span className="text-gray-400">Access</span>
+                                 <span className="text-pink-300 font-bold uppercase">{group.isPrivate ? 'Private' : 'Public'}</span>
                              </div>
                              <div className="flex justify-between items-center text-xs">
-                                 <span className="text-gray-500">Posts Today</span>
-                                 <span className="text-green-500 font-bold">+124</span>
+                                 <span className="text-gray-400">Posts Today</span>
+                                 <span className="text-green-400 font-bold tabular-nums">+124</span>
                              </div>
                         </div>
                         <div className="h-px bg-white/5 my-6"></div>
-                        <button className="w-full py-3 rounded-lg bg-white text-black hover:bg-brand-500 hover:text-white font-black uppercase text-[10px] tracking-widest transition-all">
+                        <button className="w-full py-3 rounded-lg bg-pink-500/20 text-pink-200 hover:bg-pink-500 hover:text-white font-black uppercase text-[10px] tracking-widest transition-all whitespace-nowrap">
                             Invite Friends
                         </button>
 
-                        <div className="mt-6 p-4 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20 rounded-xl relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-4 bg-yellow-500/10 rounded-full blur-xl -mr-4 -mt-4"></div>
+                        <div className="mt-6 p-4 bg-gradient-to-br from-pink-500/15 to-rose-500/10 border border-pink-500/20 rounded-xl relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-4 bg-pink-500/10 rounded-full blur-xl -mr-4 -mt-4"></div>
                             <div className="flex items-center gap-3 relative z-10">
-                                <div className="p-2 bg-yellow-500/20 rounded-lg text-yellow-500">
+                                <div className="p-2 bg-pink-500/20 rounded-lg text-pink-400">
                                     <Trophy size={20} />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black text-yellow-500/70 uppercase tracking-widest mb-0.5">Circle Rank</p>
+                                    <p className="text-[10px] font-black text-pink-300/80 uppercase tracking-widest mb-0.5">Circle Rank</p>
                                     <h4 className="text-lg font-black text-white">Top 1%</h4>
                                 </div>
                             </div>
@@ -519,22 +520,22 @@ export default function Intimacy() {
 
     // Circle Categories Data
     const categoryStats = [
-        { id: 'All', label: 'All Circles', members: '850K', icon: IconDice, color: 'from-blue-400 to-indigo-500' },
-        { id: 'LGBTQ+', label: 'LGBTQ+', members: '150K', icon: Heart, color: 'from-purple-500 to-pink-500' },
+        { id: 'All', label: 'All Circles', members: '850K', icon: IconDice, color: 'from-pink-500 to-rose-500' },
+        { id: 'LGBTQ+', label: 'LGBTQ+', members: '150K', icon: Heart, color: 'from-pink-500 to-fuchsia-500' },
         { id: 'Social', label: 'Social', members: '240K', icon: MessageCircle, color: 'from-pink-500 to-rose-500' },
-        { id: 'Art', label: 'Art', members: '95K', icon: Palette, color: 'from-purple-500 to-violet-500' },
-        { id: 'Support', label: 'Support', members: '45K', icon: Heart, color: 'from-red-500 to-orange-500' },
-        { id: 'Events', label: 'Events', members: '28K', icon: Calendar, color: 'from-yellow-400 to-amber-500' },
-        { id: 'Makeup', label: 'Makeup', members: '62K', icon: Sparkles, color: 'from-fuchsia-400 to-pink-400' },
-        { id: 'Fashion', label: 'Fashion', members: '88K', icon: ShoppingBag, color: 'from-emerald-400 to-teal-500' },
-        { id: 'Lifestyle', label: 'Lifestyle', members: '110K', icon: Coffee, color: 'from-orange-400 to-amber-500' },
+        { id: 'Art', label: 'Art', members: '95K', icon: Palette, color: 'from-fuchsia-500 to-pink-500' },
+        { id: 'Support', label: 'Support', members: '45K', icon: Heart, color: 'from-rose-500 to-pink-500' },
+        { id: 'Events', label: 'Events', members: '28K', icon: Calendar, color: 'from-pink-400 to-rose-400' },
+        { id: 'Makeup', label: 'Makeup', members: '62K', icon: Sparkles, color: 'from-fuchsia-400 to-pink-500' },
+        { id: 'Fashion', label: 'Fashion', members: '88K', icon: ShoppingBag, color: 'from-pink-500 to-purple-500' },
+        { id: 'Lifestyle', label: 'Lifestyle', members: '110K', icon: Coffee, color: 'from-rose-400 to-pink-500' },
     ];
 
     // Active Tag Contests
     const activeContests: any[] = [];
 
     return (
-        <div className="min-h-screen bg-dark-900 pb-20">
+        <div className="min-h-screen bg-[#151820] pb-20">
             {selectedGroup ? (
                 <div className="p-6 md:p-8 max-w-[1600px] mx-auto">
                     <GroupDetailView group={selectedGroup} onClose={() => setSelectedGroup(null)} />
@@ -542,20 +543,20 @@ export default function Intimacy() {
             ) : (
                 <>
                     {/* Header */}
-                    <div className="sticky top-0 z-40 bg-dark-950/90 backdrop-blur-xl border-b border-white/5 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="sticky top-0 z-40 bg-[#181b23]/95 backdrop-blur-xl border-b border-white/5 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
-                            <div className="p-2 bg-brand-500/10 rounded-lg text-brand-500">
-                                <Heart size={24} />
+                            <div className="p-2 bg-pink-500/15 rounded-lg text-pink-400">
+                                <Heart size={24} fill="currentColor" />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-black text-white uppercase  tracking-tighter">Intimacy Circles</h1>
-                                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Safe spaces for deeper connection</p>
+                                <h1 className="text-2xl font-black text-white uppercase tracking-tighter">Intimacy Circles</h1>
+                                <p className="text-[10px] font-bold text-pink-300/75 uppercase tracking-widest">Safe spaces for deeper connection</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
                             <button 
                                 onClick={() => navigate('/intimacy/create')}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-lg"
+                                className="flex items-center gap-2 px-6 py-2.5 bg-pink-500 hover:bg-pink-400 text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-lg whitespace-nowrap"
                             >
                                 <Plus size={14} /> Create Circle
                             </button>
@@ -564,29 +565,39 @@ export default function Intimacy() {
 
                     <div className="max-w-[1600px] mx-auto p-6 md:p-8 space-y-10">
                         
-                        {/* Circle Category Bar */}
+                        {/* Circle Category Bar (Morphs into rounded-edge box on hover) */}
                         <div className="overflow-x-auto no-scrollbar pb-4 -mx-6 px-6 md:mx-0 md:px-0">
-                            <div className="flex gap-6 min-w-max">
+                            <div className="flex gap-3 min-w-max py-1">
                                 {categoryStats.map(cat => {
                                     const isActive = filter === cat.id;
                                     return (
                                         <button 
                                             key={cat.id} 
+                                            type="button"
                                             onClick={() => setFilter(cat.id)}
-                                            className="flex flex-col items-center gap-3 group min-w-[80px]"
+                                            className={`flex flex-col items-center gap-2.5 group min-w-[96px] px-3 py-3 transition-all duration-200 cursor-pointer ${
+                                              isActive
+                                                ? 'rounded-[14px] bg-[#212531] shadow-[0_10px_24px_rgba(236,72,153,0.22)]'
+                                                : 'rounded-full bg-transparent hover:rounded-[14px] hover:bg-[#1d212c] hover:-translate-y-0.5'
+                                            }`}
                                         >
-                                            <div className={`p-[2px] rounded-full bg-gradient-to-tr ${isActive ? cat.color : 'from-dark-700 to-dark-800 group-hover:from-dark-600 group-hover:to-dark-700'} transition-all`}>
-                                                <div className="w-16 h-16 rounded-full bg-dark-900 flex items-center justify-center border-4 border-dark-900 relative shadow-lg">
-                                                     <cat.icon size={22} className={isActive ? 'text-white' : 'text-gray-500 group-hover:text-gray-300'} />
-                                                     {isActive && <div className="absolute inset-0 bg-white/10 rounded-full animate-pulse"></div>}
+                                            <div className={`p-[2px] bg-gradient-to-tr transition-all duration-200 ${
+                                              isActive
+                                                ? `rounded-[14px] ${cat.color}`
+                                                : 'rounded-full from-[#232836] to-[#1a1e28] group-hover:rounded-[14px] group-hover:from-pink-500 group-hover:to-rose-400'
+                                            }`}>
+                                                <div className={`w-14 h-14 bg-[#151820] flex items-center justify-center relative shadow-lg transition-all duration-200 ${
+                                                  isActive ? 'rounded-[12px]' : 'rounded-full group-hover:rounded-[12px]'
+                                                }`}>
+                                                     <cat.icon size={21} className={isActive ? 'text-pink-300' : 'text-gray-400 group-hover:text-pink-300 transition-colors'} />
                                                 </div>
                                             </div>
                                             <div className="text-center">
-                                                <span className={`block text-[10px] font-black uppercase tracking-wider mb-0.5 ${isActive ? 'text-white' : 'text-gray-500 group-hover:text-gray-300'}`}>{cat.label}</span>
-                                                <span className="block text-[9px] font-bold text-gray-600 tabular-nums">{cat.members}</span>
+                                                <span className={`block text-[10px] font-black uppercase tracking-wider mb-0.5 transition-colors ${isActive ? 'text-pink-400' : 'text-gray-400 group-hover:text-pink-200'}`}>{cat.label}</span>
+                                                <span className="block text-[9px] font-bold text-gray-500 tabular-nums">{cat.members}</span>
                                             </div>
                                         </button>
-                                    )
+                                    );
                                 })}
                             </div>
                         </div>
@@ -594,14 +605,14 @@ export default function Intimacy() {
                         {/* Active Tag Contests Container Bar */}
                         <div className="mb-6 border-t border-b border-white/5 py-8">
                             <div className="flex items-center gap-2 mb-6 px-1">
-                                <Trophy size={18} className="text-yellow-500" />
+                                <Trophy size={18} className="text-pink-400" />
                                 <h3 className="text-sm font-black text-white uppercase tracking-widest">Active Tag Contests</h3>
                             </div>
                             <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
                                 {activeContests.map((contest) => (
                                     <div 
                                         key={contest.id}
-                                        className="min-w-[240px] bg-dark-800 border border-white/5 rounded-xl p-5 relative overflow-hidden group cursor-pointer hover:border-white/20 transition-all shadow-lg"
+                                        className="min-w-[240px] bg-[#1a1e28] rounded-xl p-5 relative overflow-hidden group cursor-pointer hover:bg-[#232836] transition-all shadow-lg"
                                         onClick={() => navigate(`/tags/${contest.hashtag.replace('#', '')}`)}
                                     >
                                         <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${contest.bg} opacity-10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:opacity-20 transition-opacity`}></div>
@@ -609,14 +620,14 @@ export default function Intimacy() {
                                         <div className="relative z-10">
                                             <div className="flex justify-between items-start mb-4">
                                                 <h4 className="text-lg font-black text-white tracking-tighter mb-1">{contest.hashtag}</h4>
-                                                <span className="text-[10px] font-black bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded border border-yellow-500/20">
+                                                <span className="text-[10px] font-black bg-pink-500/15 text-pink-300 px-2 py-1 rounded">
                                                     {contest.rewardPool.toLocaleString()} LSC
                                                 </span>
                                             </div>
                                             
-                                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-4 truncate">{contest.title}</p>
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-4 truncate">{contest.title}</p>
                                             
-                                            <button className="w-full py-2 bg-white text-black hover:bg-brand-500 hover:text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2">
+                                            <button className="w-full py-2 bg-pink-500 hover:bg-pink-400 text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 whitespace-nowrap">
                                                 <Megaphone size={12} /> Join Contest
                                             </button>
                                         </div>
@@ -627,9 +638,9 @@ export default function Intimacy() {
 
                         {/* Search Control */}
                         <div className="flex justify-end mb-4">
-                            <div className="flex items-center gap-2 px-4 py-2 bg-dark-800 rounded-lg border border-white/5">
-                                <Search size={14} className="text-gray-500"/>
-                                <input type="text" placeholder="Find a circle..." className="bg-transparent text-xs text-white placeholder-gray-600 outline-none w-32 font-bold" />
+                            <div className="flex items-center gap-2 px-4 py-2 bg-[#1a1e28] rounded-lg">
+                                <Search size={14} className="text-pink-400"/>
+                                <input type="text" placeholder="Find a circle..." className="bg-transparent text-xs text-white placeholder-gray-500 outline-none w-36 font-bold" />
                             </div>
                         </div>
 

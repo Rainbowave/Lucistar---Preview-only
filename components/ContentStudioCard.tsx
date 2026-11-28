@@ -3,6 +3,7 @@ import {
     Trash2, Edit2, Image as ImageIcon, Video, BookOpen, ShoppingBag, 
     Eye, Flame, Smartphone, Film, Megaphone, Coins, BarChart2
 } from 'lucide-react';
+import { getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface ContentStudioCardProps {
     post: any;
@@ -19,7 +20,11 @@ export function ContentStudioCard({ post, accentColor, onEdit, onDelete, onPromo
                     {/* Thumbnail Area */}
                     <div className="relative h-48 w-full bg-dark-900 shrink-0">
                         <img 
-                            src={post.thumbnailUrl || post.url || `https://picsum.photos/400/300?random=${post.id}`} 
+                            src={resolveSafeMediaUrl(post.thumbnailUrl || post.url, post.id)} 
+                            onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = getShatterImage(post.id);
+                            }}
                             alt={post.title || 'Content'} 
                             className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                             referrerPolicy="no-referrer"

@@ -11,6 +11,22 @@ import { db } from '../services/db';
 import { AdCard } from '../components/ads/AdCard';
 import { ContentHeader } from '../components/ContentHeader';
 import { CommentsModal } from '../components/comments/CommentsModal'; 
+import liveEsportsArena from '@/src/assets/images/live_esports_arena_1794622805806.jpg';
+import liveGamingStudio from '@/src/assets/images/live_gaming_studio_1794622805126.jpg';
+import liveDjMusic from '@/src/assets/images/live_dj_music_1794622804295.jpg';
+import liveJustChatting from '@/src/assets/images/live_just_chatting_1794622805668.jpg';
+import liveCreativeArt from '@/src/assets/images/live_creative_art_1794622805949.jpg';
+import liveIrlNightwalk from '@/src/assets/images/live_irl_nightwalk_1794622806589.jpg';
+import { filterByMultiTagsAndQuery, toggleTagSelection } from '../utils/tagFilter';
+
+const LIVE_PREVIEW_FRAMES = [
+    { id: 'cam-1', label: 'Main Stage Cam', image: liveGamingStudio },
+    { id: 'cam-2', label: 'Audio Booth Cam', image: liveDjMusic },
+    { id: 'cam-3', label: 'Creator Desk Cam', image: liveJustChatting },
+    { id: 'cam-4', label: 'Studio Canvas Cam', image: liveCreativeArt },
+    { id: 'cam-5', label: 'Street IRL Cam', image: liveIrlNightwalk },
+    { id: 'cam-6', label: 'Arena Wide Cam', image: liveEsportsArena },
+];
 
 interface Stream {
     id: number;
@@ -44,8 +60,14 @@ const LiveStreamCard: React.FC<{ stream: Stream, onClick: () => void }> = ({ str
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-[1px] bg-white/10 z-30"></div>
 
         {/* Content Preview (Thumbnail) */}
-        <div className="relative aspect-video bg-black overflow-hidden flex-shrink-0">
-            <img src={stream.thumbnail} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt={stream.title} />
+        <div className="relative aspect-video bg-[#16181f] overflow-hidden flex-shrink-0">
+            <img
+                src={stream.thumbnail || liveGamingStudio}
+                referrerPolicy="no-referrer"
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = liveGamingStudio; }}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                alt={stream.title}
+            />
             
             {/* Live Indicator */}
             <div className="absolute top-3 left-3 z-20">
@@ -56,7 +78,7 @@ const LiveStreamCard: React.FC<{ stream: Stream, onClick: () => void }> = ({ str
 
             {/* Tipping Rate Label on Image */}
             <div className="absolute top-3 right-3 z-20">
-                <div className="bg-gradient-to-r from-yellow-500 to-amber-500 text-black text-[9px] font-black px-2.5 py-1 rounded-sm uppercase tracking-widest flex items-center gap-1 shadow-[0_0_15px_rgba(234,179,8,0.5)] border border-yellow-400">
+                <div className="bg-yellow-500 text-black text-[9px] font-black px-2.5 py-1 rounded-sm uppercase tracking-widest flex items-center gap-1 border border-yellow-400">
                     <Gift size={11} /> {stream.price ? `TIP RATE: ${stream.price} LSC` : 'FREE TIPPING'}
                 </div>
             </div>
@@ -122,6 +144,8 @@ const PreRollAd = ({ onComplete }: { onComplete: () => void }) => {
 export default function Live() {
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('All');
+  const [includedTags, setIncludedTags] = useState<string[]>([]);
+  const [excludedTags, setExcludedTags] = useState<string[]>([]);
   
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [commentsModalOpen, setCommentsModalOpen] = useState(false); 
@@ -145,6 +169,7 @@ export default function Live() {
   const [previewTimeLeft, setPreviewTimeLeft] = useState(60);
   const [hlsError, setHlsError] = useState<string | null>(null);
   const [floatingHearts, setFloatingHearts] = useState<{ id: number, x: number }[]>([]);
+  const [selectedPreviewImage, setSelectedPreviewImage] = useState<string | null>(null);
 
   const handleLike = () => {
       const id = Date.now();
@@ -164,10 +189,10 @@ export default function Live() {
               api.get<any[]>('/trends/hashtags')
           ]);
           
-          const enhancedStreams = (streamData || []).map((s, i) => ({
+          const enhancedStreams = (streamData || []).map((s) => ({
               ...s,
-              isPaid: s.isPaid || i % 5 === 0,
-              price: s.price || ((i % 5 === 0) ? '50.00' : undefined),
+              isPaid: Boolean(s.isPaid),
+              price: s.price,
               isAdult: s.isAdult
           }));
 
@@ -200,6 +225,7 @@ export default function Live() {
 
   const handleStreamClick = (stream: Stream) => {
       setActiveStream(stream);
+      setSelectedPreviewImage(null);
       setPreviewTimeLeft(60);
       setIsPreviewing(false);
 
@@ -219,14 +245,30 @@ export default function Live() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Filtering based on Category and Search
+  const handleToggleInclude = (tagId: string) => {
+      const { nextList, nextOther } = toggleTagSelection(includedTags, excludedTags, tagId);
+      setIncludedTags(nextList);
+      setExcludedTags(nextOther);
+      setActiveFilter(nextList.length === 0 && nextOther.length === 0 ? 'All' : '');
+  };
+
+  const handleToggleExclude = (tagId: string) => {
+      const { nextList, nextOther } = toggleTagSelection(excludedTags, includedTags, tagId);
+      setExcludedTags(nextList);
+      setIncludedTags(nextOther);
+      setActiveFilter(nextList.length === 0 && nextOther.length === 0 ? 'All' : '');
+  };
+
+  const handleClearTags = () => {
+      setIncludedTags([]);
+      setExcludedTags([]);
+      setActiveFilter('All');
+  };
+
+  // Multi-Tag Include/Exclude + Search Filtering
   const filteredStreams = useMemo(() => {
-      return streams.filter(s => {
-          const matchCategory = activeFilter === 'All' || s.category === activeFilter;
-          const matchSearch = !searchQuery || s.title.toLowerCase().includes(searchQuery.toLowerCase()) || s.streamer.toLowerCase().includes(searchQuery.toLowerCase());
-          return matchCategory && matchSearch;
-      });
-  }, [streams, activeFilter, searchQuery]);
+      return filterByMultiTagsAndQuery(streams, includedTags, excludedTags, searchQuery);
+  }, [streams, includedTags, excludedTags, searchQuery]);
 
   // Player Logic
   useEffect(() => {
@@ -236,6 +278,7 @@ export default function Live() {
     setHlsError(null);
 
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
+    if (!hlsUrl) return;
     
     if (Hls.isSupported() && videoRef.current) {
         const hls = new Hls({ 
@@ -319,81 +362,87 @@ export default function Live() {
   const togglePlayback = () => {
       if (videoRef.current) {
           if (isPlaying) videoRef.current.pause();
-          else videoRef.current.play();
-          setIsPlaying(!isPlaying);
+          else videoRef.current.play().catch(() => {});
       }
+      setIsPlaying(!isPlaying);
   };
 
+  const activePreviewImage = selectedPreviewImage || activeStream?.thumbnail || liveEsportsArena;
+
   const heroContent = (
-    <div className="w-full bg-dark-900 border-b border-white/5 pt-8 pb-16">
-      <div className="max-w-[1600px] mx-auto px-4 md:px-8">
+    <div className="w-full bg-dark-900 border-b border-white/5 pt-6 pb-10">
+      <div className="w-full px-4 md:px-6">
         {/* Active Stream Player */}
-        <div className="flex justify-between items-center mb-6 px-2">
-            <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-[5px] bg-brand-500 p-[2px] shadow-xl"><img src={activeStream?.avatar} className="w-full h-full rounded-[3px] border-2 border-dark-900 object-cover" alt="" /></div>
-                <div>
-                    <h1 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter leading-none">{activeStream?.title || "Loading Stream..."}</h1>
-                    <p className="text-[10px] text-brand-500 font-black uppercase tracking-[0.4em] mt-1 flex items-center gap-2">
-                        {activeStream?.streamer} • {(activeStream?.viewers || 0).toLocaleString()} Watching
+        <div className="flex flex-wrap justify-between items-center gap-4 mb-5">
+            <div className="flex items-center gap-4 min-w-0">
+                <div className="w-12 h-12 rounded-[5px] bg-brand-500 p-[2px] shadow-xl shrink-0"><img src={activeStream?.avatar || liveGamingStudio} referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as HTMLImageElement).src = liveGamingStudio; }} className="w-full h-full rounded-[3px] border-2 border-dark-900 object-cover" alt={activeStream?.streamer || 'Streamer'} /></div>
+                <div className="min-w-0">
+                    <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tighter leading-none truncate">{activeStream?.title || "Loading Stream..."}</h1>
+                    <p className="text-[10px] text-brand-500 font-black uppercase tracking-[0.3em] mt-1.5 flex items-center gap-2 truncate">
+                        {activeStream?.streamer} • <span className="tabular-nums">{(activeStream?.viewers || 0).toLocaleString()}</span> Watching
                     </p>
                 </div>
-                <button onClick={() => setIsTipModalOpen(true)} className="ml-4 hidden md:flex bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-1.5 rounded-[5px] text-[10px] font-black uppercase tracking-widest items-center gap-1 shadow-lg transition-transform hover:scale-105">
+                <button onClick={() => setIsTipModalOpen(true)} className="ml-2 hidden md:flex bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-1.5 rounded-[5px] text-[10px] font-black uppercase tracking-widest items-center gap-1 shadow-lg transition-transform hover:scale-105 shrink-0">
                     <Gift size={12} /> Gift
                 </button>
             </div>
             
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
                 <span className="relative flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span></span>
-                <span className="text-white font-black uppercase text-[10px] tracking-widest bg-red-600/20 text-red-500 px-2 py-0.5 rounded-[3px] border border-red-500/20">LIVE</span>
+                <span className="font-black uppercase text-[10px] tracking-widest bg-red-600/20 text-red-500 px-2.5 py-1 rounded-[3px] border border-red-500/20">LIVE PREVIEW</span>
             </div>
         </div>
 
-        <div className="flex flex-col xl:flex-row h-auto xl:h-[500px] gap-6">
-            <div className="flex-1 bg-black rounded-[5px] overflow-hidden relative group shadow-2xl border border-white/5 flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col lg:flex-row h-auto lg:h-[480px] gap-5">
+            <div className="flex-1 bg-black rounded-[5px] overflow-hidden relative group shadow-2xl border border-white/5 flex items-center justify-center min-h-[340px]">
                 {/* Visual Resizer Handles - Aesthetic only for studio feel */}
                 <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-white/20 z-50"></div>
                 <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-white/20 z-50"></div>
                 <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-white/20 z-50"></div>
                 <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-white/20 z-50"></div>
-                {/* Side Handles */}
-                <div className="absolute top-1/2 left-0 -translate-y-1/2 w-1 h-12 bg-white/5 z-50 rounded-full"></div>
-                <div className="absolute top-1/2 right-0 -translate-y-1/2 w-1 h-12 bg-white/5 z-50 rounded-full"></div>
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-white/5 z-50 rounded-full"></div>
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-white/5 z-50 rounded-full"></div>
                 
                 {/* Cinematic Controls Overlay */}
                 <div className="absolute bottom-4 left-4 z-40 flex gap-2 pointer-events-auto">
-                    <button className="bg-black/60 hover:bg-brand-600 text-white p-3 rounded-full backdrop-blur-md border border-white/10 transition-all transition-colors flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-                         <Flame size={18} /> Heat
+                    <button onClick={togglePlayback} className="bg-black/70 hover:bg-brand-600 text-white p-2.5 rounded-full backdrop-blur-md border border-white/10 transition-colors" title={isPlaying ? 'Pause' : 'Play'}>
+                        {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
                     </button>
-                    <button className="bg-black/60 hover:bg-yellow-500 text-white p-3 rounded-full backdrop-blur-md border border-white/10 transition-all transition-colors flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-                         <Gift size={18} /> Gift
+                    <button onClick={handleLike} className="bg-black/70 hover:bg-brand-600 text-white px-3 py-2 rounded-full backdrop-blur-md border border-white/10 transition-colors flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest">
+                         <Flame size={15} /> Heat
                     </button>
-                    <button className="bg-black/60 hover:bg-purple-500 text-white p-3 rounded-full backdrop-blur-md border border-white/10 transition-all transition-colors flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-                         <Star size={18} /> Pride Up
+                    <button onClick={() => setIsTipModalOpen(true)} className="bg-black/70 hover:bg-yellow-500 hover:text-black text-white px-3 py-2 rounded-full backdrop-blur-md border border-white/10 transition-colors flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest">
+                         <Gift size={15} /> Gift
+                    </button>
+                    <button onClick={handleLike} className="bg-black/70 hover:bg-purple-500 text-white px-3 py-2 rounded-full backdrop-blur-md border border-white/10 transition-colors flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest">
+                         <Star size={15} /> Pride Up
                     </button>
                 </div>
                 
-                {/* Visual Resizer Handles */}
-                <div className="absolute top-4 right-4 z-30 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button className="bg-black/60 hover:bg-black/80 text-white px-3 py-1.5 rounded-[5px] backdrop-blur-md border border-white/10 pointer-events-auto transition-colors flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest" title="Cinematic View">
-                        <Video size={14} /> Wide View
-                    </button>
-                    <button className="bg-black/60 hover:bg-black/80 text-white px-3 py-1.5 rounded-[5px] backdrop-blur-md border border-white/10 pointer-events-auto transition-colors">
-                        <MoreHorizontal size={16} />
-                    </button>
+                {/* Live Feed Label */}
+                <div className="absolute top-4 right-4 z-30 flex gap-2">
+                    <span className="bg-black/70 text-white px-2.5 py-1 rounded-[4px] backdrop-blur-md border border-white/10 text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Feed Preview
+                    </span>
                 </div>
 
                  {showPreRoll ? (
                     <PreRollAd onComplete={() => setShowPreRoll(false)} />
                 ) : (isLocked && !isPreviewing) ? (
-                    <div className="absolute inset-0 bg-dark-900/90 backdrop-blur-xl z-20 flex flex-col items-center justify-center p-8 text-center">
-                        <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-6 border-2 border-white/10"><Lock size={40} className="text-yellow-500" /></div>
-                        <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-2">Tip to Watch</h2>
-                        <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-8">Unlock full access to continue watching.</p>
-                        <div className="flex gap-4">
-                            <button onClick={handleStartPreview} className="bg-white/10 hover:bg-white/20 text-white font-black py-3 px-6 rounded-sm text-xs uppercase tracking-widest border border-white/10 transition-all">Preview (60s)</button>
-                            <button onClick={handleUnlock} className="bg-yellow-500 hover:bg-yellow-400 text-black font-black py-3 px-8 rounded-sm text-xs uppercase tracking-widest shadow-lg transition-all flex items-center gap-2"><Coins size={14} /> Tip {activeStream?.price} LSC</button>
+                    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-8 text-center">
+                        <img
+                            src={activePreviewImage}
+                            alt={activeStream?.title || 'Stream Preview'}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).src = liveEsportsArena; }}
+                            className="absolute inset-0 w-full h-full object-cover opacity-35 blur-md scale-105"
+                        />
+                        <div className="relative z-10 flex flex-col items-center">
+                            <div className="w-16 h-16 bg-black/60 backdrop-blur-md rounded-full flex items-center justify-center mb-4 border-2 border-yellow-500/40"><Lock size={30} className="text-yellow-500" /></div>
+                            <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter mb-2">Tip to Watch</h2>
+                            <p className="text-gray-300 text-xs font-bold uppercase tracking-widest mb-6">Preview live stream for 60s or tip to unlock full broadcast.</p>
+                            <div className="flex flex-wrap justify-center gap-3">
+                                <button onClick={handleStartPreview} className="bg-white/15 hover:bg-white/25 text-white font-black py-3 px-6 rounded-sm text-xs uppercase tracking-widest border border-white/20 backdrop-blur-md transition-all">Preview (60s)</button>
+                                <button onClick={handleUnlock} className="bg-yellow-500 hover:bg-yellow-400 text-black font-black py-3 px-8 rounded-sm text-xs uppercase tracking-widest shadow-lg transition-all flex items-center gap-2"><Coins size={14} /> Tip {activeStream?.price} LSC</button>
+                            </div>
                         </div>
                     </div>
                 ) : hlsError ? (
@@ -406,15 +455,23 @@ export default function Live() {
                 ) : (
                     <>
                         <Watermark />
-                        <video ref={videoRef} className="w-full h-full object-contain cursor-pointer" controls={false} playsInline muted poster={activeStream?.thumbnail} onClick={togglePlayback} />
+                        {activeStream?.hlsUrl ? (
+                            <video ref={videoRef} className="w-full h-full object-contain cursor-pointer" controls={false} playsInline muted poster={activePreviewImage} onClick={togglePlayback} />
+                        ) : (
+                            <img
+                                src={activePreviewImage}
+                                alt={activeStream?.title || 'Live Broadcast'}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => { (e.currentTarget as HTMLImageElement).src = liveEsportsArena; }}
+                                onClick={togglePlayback}
+                                className="w-full h-full object-cover cursor-pointer transition-all duration-500"
+                            />
+                        )}
                         {!isPlaying && !isLocked && !showPreRoll && (
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-black/20 z-10">
-                                <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/20 shadow-2xl"><Play size={40} fill="white" className="ml-2" /></div>
+                                <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/20 shadow-2xl"><Play size={32} fill="white" className="ml-1" /></div>
                             </div>
                         )}
-                        <div className="absolute bottom-4 left-4 z-20 pointer-events-auto">
-                            <button onClick={togglePlayback} className="p-2 bg-black/60 rounded-full text-white hover:bg-brand-600 transition-colors">{isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
-                        </div>
                         {isPreviewing && (
                             <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-brand-600/90 backdrop-blur text-white px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-white/20 shadow-xl z-30 animate-pulse">
                                 Time till tip: {previewTimeLeft}s
@@ -429,8 +486,65 @@ export default function Live() {
                     </>
                 )}
             </div>
-            <div className="w-full xl:w-[397px] bg-dark-800 rounded-sm overflow-hidden flex flex-col border border-white/5 shadow-xl shrink-0 h-[500px] xl:h-[500px]">
+            <div className="w-full lg:w-[320px] xl:w-[340px] 2xl:w-[380px] bg-dark-800 rounded-sm overflow-hidden flex flex-col border border-white/5 shadow-xl shrink-0 h-[480px]">
                 <LiveChat isLive={!showPreRoll && !isLocked} streamId={activeStream?.id} onGiftClick={() => setIsTipModalOpen(true)} onLikeClick={handleLike} />
+            </div>
+        </div>
+
+        {/* Live Image Previews Strip - Switch camera/scene preview live */}
+        <div className="mt-5 pt-4 border-t border-white/5">
+            <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#fb8a55]"></span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-white">Live Preview of Images</span>
+                </div>
+                {selectedPreviewImage && (
+                    <button
+                        onClick={() => setSelectedPreviewImage(null)}
+                        className="text-[10px] font-black uppercase tracking-widest text-[#fb8a55] hover:text-white transition-colors"
+                    >
+                        Reset to Stream Feed
+                    </button>
+                )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {LIVE_PREVIEW_FRAMES.map((frame) => {
+                    const isActive = activePreviewImage === frame.image;
+                    return (
+                        <button
+                            key={frame.id}
+                            type="button"
+                            onClick={() => {
+                                setSelectedPreviewImage(frame.image);
+                                if (isLocked && !isPreviewing) {
+                                    setIsPreviewing(true);
+                                    setIsLocked(false);
+                                    setPreviewTimeLeft(60);
+                                }
+                            }}
+                            className={`group relative aspect-video rounded-[5px] overflow-hidden border transition-all text-left ${
+                                isActive
+                                    ? 'border-[#fb8a55] ring-1 ring-[#fb8a55]'
+                                    : 'border-white/10 hover:border-white/30'
+                            }`}
+                        >
+                            <img
+                                src={frame.image}
+                                alt={frame.label}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                            <div className="absolute top-1.5 left-1.5 flex items-center gap-1 bg-black/75 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-white">
+                                <span className={`w-1 h-1 rounded-full ${isActive ? 'bg-red-500 animate-pulse' : 'bg-emerald-400'}`}></span>
+                                LIVE
+                            </div>
+                            <span className="absolute bottom-1.5 left-2 right-2 text-[9px] font-black uppercase tracking-wider text-white truncate">
+                                {frame.label}
+                            </span>
+                        </button>
+                    );
+                })}
             </div>
         </div>
       </div>
@@ -438,7 +552,7 @@ export default function Live() {
   );
 
   return (
-    <div className="max-w-full mx-auto min-h-screen bg-dark-850">
+    <div className="w-full min-h-screen bg-dark-850 border-x border-white/5">
        <TipModal isOpen={isTipModalOpen} onClose={() => setIsTipModalOpen(false)} creatorName={activeStream?.streamer || 'Streamer'} />
        <CommentsModal isOpen={commentsModalOpen} onClose={() => setCommentsModalOpen(false)} postId={0} />
 
@@ -452,25 +566,28 @@ export default function Live() {
                         { label: 'Live Now', value: '1.2K' },
                         { label: 'Viewers', value: '450K' }
                     ]}
-                    tags={LIVE_FILTERS.map(f => ({ id: f, label: f, count: Math.floor(Math.random() * 300).toString() }))}
+                    tags={LIVE_FILTERS.map((f, idx) => ({ id: f, label: f, count: ((idx + 1) * 28).toString() }))}
                     activeTag={activeFilter}
-                    onTagClick={setActiveFilter}
-                    onAddTag={(label) => setSearchQuery(prev => prev ? `${prev} ${label}` : label)}
+                    includedTags={includedTags}
+                    excludedTags={excludedTags}
+                    onTagClick={(tag) => tag === 'All' ? handleClearTags() : handleToggleInclude(tag)}
+                    onToggleIncludeTag={handleToggleInclude}
+                    onToggleExcludeTag={handleToggleExclude}
+                    onClearTags={handleClearTags}
+                    onAddTag={() => {}}
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
-                    viewMode={'grid'}
-                    onViewModeChange={() => {}}
                     onCreateClick={() => navigate('/live/setup')}
                     createLabel="Go Live"
-                    bgImage="https://picsum.photos/seed/live/1920/1080?blur=10"
+                    bgImage={liveEsportsArena}
                     heroContent={heroContent}
                 />
 
                 {/* Content Layout */}
                 <div className="flex-1 flex overflow-hidden relative">
                     <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-                        <div className="flex-1 overflow-y-auto no-scrollbar bg-dark-900 p-4 md:p-8">
-                            <div className="max-w-[1600px] mx-auto">
+                        <div className="flex-1 overflow-y-auto no-scrollbar bg-dark-900 p-4 md:p-6">
+                            <div className="w-full">
                                 {/* Live Grid */}
                                 {error ? (
                                     <div className="py-20 text-center">
@@ -485,12 +602,12 @@ export default function Live() {
                                         <div className="absolute bottom-0 -left-2 w-1 h-12 bg-brand-500/20 rounded-full group-hover:bg-brand-500/40 transition-colors"></div>
                                         <div className="absolute bottom-0 -right-2 w-1 h-12 bg-brand-500/20 rounded-full group-hover:bg-brand-500/40 transition-colors"></div>
 
-                                        <div className="sticky top-0 z-40 bg-dark-900 border-b border-brand-500/10 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] -mx-4 md:-mx-8 px-4 md:px-8 py-3 mb-6 relative">
+                                        <div className="sticky top-0 z-40 bg-dark-900 border-b border-brand-500/10 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] -mx-4 md:-mx-6 px-4 md:px-6 py-3 mb-6 relative">
                                             {/* Studio handles for sticky header */}
                                             <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-brand-500/40 rounded-r-md"></div>
                                             <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-brand-500/40 rounded-l-md"></div>
                                             
-                                            <div className="flex flex-col md:flex-row items-center justify-between gap-4 max-w-[1600px] mx-auto">
+                                            <div className="flex flex-col md:flex-row items-center justify-between gap-4 w-full">
                                                 <div className="flex items-center gap-3 w-full md:w-auto">
                                                     <div className="w-10 h-10 bg-brand-500/10 rounded-lg flex items-center justify-center border border-brand-500/20 shrink-0">
                                                         {searchQuery ? <Search size={18} className="text-brand-500" /> : <Video size={18} className="text-brand-500" />}
@@ -502,32 +619,6 @@ export default function Live() {
                                                         <p className="text-[9px] text-gray-500 font-bold uppercase tracking-[0.3em] truncate">
                                                             {searchQuery ? `${filteredStreams.length} matches for "${searchQuery}"` : "Global Live Feed"}
                                                         </p>
-                                                    </div>
-                                                </div>
-
-                                                {/* Dedicated Search Input in Content Section */}
-                                                <div className="relative w-full md:w-96 group/search shrink-0">
-                                                    <div className="absolute -inset-[1px] bg-brand-500/20 rounded-lg blur-sm opacity-0 group-hover/search:opacity-100 transition-opacity"></div>
-                                                    <div className="relative flex items-center bg-dark-800 border border-white/10 rounded-lg px-3 py-2 transition-all group-focus-within/search:border-brand-500/50">
-                                                        <Search size={16} className="text-gray-500 group-focus-within/search:text-brand-500 transition-colors" />
-                                                        <input 
-                                                            type="text"
-                                                            value={searchQuery}
-                                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                                            placeholder="Search streams, categories, or tags..."
-                                                            className="bg-transparent border-none focus:ring-0 text-xs text-white placeholder-gray-600 block w-full px-3 uppercase tracking-wider font-bold"
-                                                        />
-                                                        {searchQuery && (
-                                                            <button 
-                                                                onClick={() => setSearchQuery('')}
-                                                                className="p-1 hover:bg-white/5 rounded-md text-gray-500 hover:text-white transition-colors"
-                                                            >
-                                                                <X size={14} />
-                                                            </button>
-                                                        )}
-                                                        {/* Small handles on search box */}
-                                                        <div className="absolute top-0 left-0 w-1 h-3 border-t border-l border-white/20"></div>
-                                                        <div className="absolute bottom-0 right-0 w-1 h-3 border-b border-r border-white/20"></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -542,24 +633,26 @@ export default function Live() {
                                                     </p>
                                                     <p className="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Showing popular streams instead</p>
                                                 </div>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-12">
+                                                <div className="columns-1 sm:columns-3 gap-4 space-y-4 mb-12">
                                                     {streams.slice(0, 12).map((stream) => (
-                                                        <LiveStreamCard 
-                                                            key={`popular-${stream.id}`} 
-                                                            stream={stream} 
-                                                            onClick={() => handleStreamClick(stream)} 
-                                                        />
+                                                        <div key={`popular-${stream.id}`} className="break-inside-avoid mb-4 block w-full">
+                                                            <LiveStreamCard 
+                                                                stream={stream} 
+                                                                onClick={() => handleStreamClick(stream)} 
+                                                            />
+                                                        </div>
                                                     ))}
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-12 px-2">
+                                            <div className="columns-1 sm:columns-3 gap-4 space-y-4 mb-12">
                                                 {filteredStreams.map((stream) => (
-                                                    <LiveStreamCard 
-                                                        key={stream.id} 
-                                                        stream={stream} 
-                                                        onClick={() => handleStreamClick(stream)} 
-                                                    />
+                                                    <div key={stream.id} className="break-inside-avoid mb-4 block w-full">
+                                                        <LiveStreamCard 
+                                                            stream={stream} 
+                                                            onClick={() => handleStreamClick(stream)} 
+                                                        />
+                                                    </div>
                                                 ))}
                                             </div>
                                         )}
@@ -581,13 +674,14 @@ export default function Live() {
                                                 </div>
                                             </div>
                                             
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-12 px-2">
+                                            <div className="columns-1 sm:columns-3 gap-4 space-y-4 mb-12">
                                                 {streams.filter(s => s.isPaid).slice(0, 6).map((stream) => (
-                                                    <LiveStreamCard 
-                                                        key={`tipping-${stream.id}`} 
-                                                        stream={stream} 
-                                                        onClick={() => handleStreamClick(stream)} 
-                                                    />
+                                                    <div key={`tipping-${stream.id}`} className="break-inside-avoid mb-4 block w-full">
+                                                        <LiveStreamCard 
+                                                            stream={stream} 
+                                                            onClick={() => handleStreamClick(stream)} 
+                                                        />
+                                                    </div>
                                                 ))}
                                             </div>
                                         </div>

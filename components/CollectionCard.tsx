@@ -2,6 +2,7 @@
 import React from 'react';
 import { ShoppingBag, Heart, Star, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getShatterAvatar, getShatterImage, resolveSafeAvatarUrl, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface CollectionCardProps {
     id: number | string;
@@ -21,7 +22,8 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
     id, title, imageUrl, price, user, likes, timestamp 
 }) => {
     const navigate = useNavigate();
-    const avatarUrl = user?.avatar || 'https://picsum.photos/50/50?random=user';
+    const avatarUrl = resolveSafeAvatarUrl(user?.avatar, user?.username || id);
+    const safeImage = resolveSafeMediaUrl(imageUrl, `col_${id}`);
     const username = user?.username || 'User';
 
     return (
@@ -30,7 +32,7 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
                 
                 <div className="p-4 flex items-center justify-between border-b border-white/5 bg-dark-900/30">
                     <div className="flex items-center gap-3">
-                        <img src={avatarUrl} className="w-10 h-10 rounded-[5px] object-cover border border-white/10" alt={username} />
+                        <img src={avatarUrl} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getShatterAvatar(username); }} referrerPolicy="no-referrer" className="w-10 h-10 rounded-[5px] object-cover border border-white/10" alt={username} />
                         <div>
                             <h4 className="text-sm font-black text-white flex items-center gap-1">
                                 {username}
@@ -43,7 +45,7 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
                 </div>
 
                 <div className="relative aspect-square w-full bg-dark-900 overflow-hidden flex-1">
-                     <img src={imageUrl} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt={title} />
+                     <img src={safeImage} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getShatterImage(`col_${id}`); }} referrerPolicy="no-referrer" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt={title} />
                      
                      {/* Overlay */}
                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>

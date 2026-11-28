@@ -3,6 +3,7 @@ import React from 'react';
 import { Loader2, Compass, ShoppingBag, Video, Image as ImageIcon, Smartphone, BookOpen, FileText, Flame } from 'lucide-react';
 import { AdCard } from './ads/AdCard';
 import { useNavigate } from 'react-router-dom';
+import { getShatterAvatar, getShatterImage, resolveSafeAvatarUrl, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface ExploreMoreProps {
     items: any[];
@@ -59,8 +60,9 @@ export const ExploreMore: React.FC<ExploreMoreProps> = ({ items, loading, onItem
                     }
                     
                     // Safe avatar access
-                    const userAvatar = item.user?.avatar || item.author?.avatar || 'https://picsum.photos/50/50';
+                    const userAvatar = resolveSafeAvatarUrl(item.user?.avatar || item.author?.avatar, item.id || index);
                     const userName = item.user?.username || item.author?.username || 'Creator';
+                    const safeThumb = resolveSafeMediaUrl(item.imageUrl || item.thumbnailUrl || item.url || item.image, item.id || index);
 
                     // --- CONTENT RENDER ---
                     return (
@@ -70,7 +72,12 @@ export const ExploreMore: React.FC<ExploreMoreProps> = ({ items, loading, onItem
                                 className="relative group rounded-xl overflow-hidden cursor-pointer w-full bg-dark-900 border border-white/5 hover:border-brand-500/50 transition-all shadow-md"
                             >
                                 <img 
-                                    src={item.imageUrl || item.thumbnailUrl || item.url || item.image} 
+                                    src={safeThumb} 
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = getShatterImage(item.id || index);
+                                    }}
+                                    referrerPolicy="no-referrer"
                                     className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105" 
                                     alt={item.title || item.name} 
                                 />
@@ -94,6 +101,11 @@ export const ExploreMore: React.FC<ExploreMoreProps> = ({ items, loading, onItem
                                         <div className="flex items-center gap-2 group/user hover:opacity-100 transition-opacity">
                                             <img 
                                                 src={userAvatar} 
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src = getShatterAvatar(item.id || index);
+                                                }}
+                                                referrerPolicy="no-referrer"
                                                 className="w-5 h-5 rounded-full border border-white/20 group-hover/user:border-brand-500 transition-colors" 
                                                 alt=""
                                             />

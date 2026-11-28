@@ -6,6 +6,7 @@ import {
     ChevronRight, Wallet, Star, TrendingUp, Play, 
     Sparkles, Target, Layers, ArrowUpRight
 } from 'lucide-react';
+import { SHATTER_IMAGES, getShatterAvatar } from '../utils/shatterMedia';
 
 const DetailCard = ({ title, value, type, icon: Icon, color, onClick }: any) => (
     <div 
@@ -102,55 +103,55 @@ export default function PointsMore() {
         { 
             title: "Optimizing Reach: A Masterclass in Retention", 
             category: "Intelligence", 
-            image: "https://picsum.photos/600/400?random=intel1", 
+            image: SHATTER_IMAGES.studio, 
             readTime: "15-20 mins",
             description: "Learn how to calibrate your content for maximum listener retention and cross-platform synchronization in the new LuciSin infrastructure.",
-            author: { name: "Dr. Ben Affleck", avatar: "https://picsum.photos/50/50?random=auth1" },
+            author: { name: "Dr. Ben Affleck", avatar: getShatterAvatar('auth1') },
             date: "June 22, '25"
         },
         { 
             title: "Zero-Knowledge Proofs in the Platform Economy", 
             category: "Technology", 
-            image: "https://picsum.photos/600/400?random=intel2", 
+            image: SHATTER_IMAGES.crystal, 
             readTime: "10 mins",
             description: "A deep dive into the cryptography securing the Pride's transactions and why ZK-proofs are the key to absolute privacy.",
-            author: { name: "Dr. Nick Willford", avatar: "https://picsum.photos/50/50?random=auth2" },
+            author: { name: "Dr. Nick Willford", avatar: getShatterAvatar('auth2') },
             date: "June 21, '25"
         },
         { 
             title: "Building a Loyal Pride: From Zero to Elite Creator", 
             category: "Growth", 
-            image: "https://picsum.photos/600/400?random=intel3", 
+            image: SHATTER_IMAGES.portrait, 
             readTime: "15 mins",
             description: "How to effectively manage your follower base and turn standard links into prioritized engagement channels.",
-            author: { name: "Dr. Sarah Legend", avatar: "https://picsum.photos/50/50?random=auth3" },
+            author: { name: "Dr. Sarah Legend", avatar: getShatterAvatar('auth3') },
             date: "May 28, '25"
         },
         { 
             title: "The Future of Decentralized Content Streaming", 
             category: "Trends", 
-            image: "https://picsum.photos/600/400?random=intel4", 
+            image: SHATTER_IMAGES.city, 
             readTime: "10 mins",
             description: "Why P2P streaming nodes are replacing central CDN infrastructure for the next generation of LuciStars.",
-            author: { name: "Dr. Evan Peters", avatar: "https://picsum.photos/50/50?random=auth4" },
+            author: { name: "Dr. Evan Peters", avatar: getShatterAvatar('auth4') },
             date: "May 16, '25"
         },
         { 
             title: "Mastering the Art of Digital Scarcity", 
             category: "Economics", 
-            image: "https://picsum.photos/600/400?random=intel5", 
+            image: SHATTER_IMAGES.collectible, 
             readTime: "15 mins",
             description: "Strategies for creating limited edition digital collections that drive demand within the Mega marketplace.",
-            author: { name: "Dr. Sam Cooper", avatar: "https://picsum.photos/50/50?random=auth5" },
+            author: { name: "Dr. Sam Cooper", avatar: getShatterAvatar('auth5') },
             date: "April 20, '25"
         },
         { 
             title: "Security Systems: Protecting Your Digital Profile", 
             category: "Safety", 
-            image: "https://picsum.photos/600/400?random=intel6", 
+            image: SHATTER_IMAGES.comic, 
             readTime: "6 mins",
             description: "Essential checklists for every star to ensure their broadcast streams and payment routes are hardened against intercept.",
-            author: { name: "Dr. Kelly Adams", avatar: "https://picsum.photos/50/50?random=auth6" },
+            author: { name: "Dr. Kelly Adams", avatar: getShatterAvatar('auth6') },
             date: "April 18, '25"
         },
     ];

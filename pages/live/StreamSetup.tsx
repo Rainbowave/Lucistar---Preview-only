@@ -1,8 +1,22 @@
 
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Video, Lock, Globe, Coins, Copy, Check, Shield, RefreshCw, Users, Target, Info, AlertCircle, Clock, Heart, Trophy, StopCircle, Tag, Bell, X, History, BarChart2, BellRing, Crown } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Video, Lock, Globe, Coins, Copy, Check, Shield, RefreshCw, Users, Target, Info, Clock, Heart, Trophy, StopCircle, Tag, X, History, BellRing, Crown, Image as ImageIcon, UploadCloud } from 'lucide-react';
 import { authService } from '../../services/authService';
+import liveGamingStudio from '@/src/assets/images/live_gaming_studio_1794622805126.jpg';
+import liveDjMusic from '@/src/assets/images/live_dj_music_1794622804295.jpg';
+import liveJustChatting from '@/src/assets/images/live_just_chatting_1794622805668.jpg';
+import liveCreativeArt from '@/src/assets/images/live_creative_art_1794622805949.jpg';
+import liveIrlNightwalk from '@/src/assets/images/live_irl_nightwalk_1794622806589.jpg';
+import liveEsportsArena from '@/src/assets/images/live_esports_arena_1794622805806.jpg';
+
+const STREAM_COVER_PRESETS = [
+    { id: 'gaming', label: 'Gaming Studio', image: liveGamingStudio },
+    { id: 'music', label: 'DJ & Music', image: liveDjMusic },
+    { id: 'chat', label: 'Just Chatting', image: liveJustChatting },
+    { id: 'creative', label: 'Creative Art', image: liveCreativeArt },
+    { id: 'irl', label: 'IRL Walk', image: liveIrlNightwalk },
+    { id: 'arena', label: 'Arena Stage', image: liveEsportsArena },
+];
 
 const StatCard = ({ icon: Icon, label, value, color }: { icon: any, label: string, value: string, color: string }) => (
     <div className="bg-dark-800 border border-dark-700 p-6 rounded-2xl shadow-xl flex items-center justify-between">
@@ -50,9 +64,10 @@ const PastStreamRow = ({ title, date, viewers, heat, pride, revenue }: any) => (
 );
 
 export default function StreamSetup() {
-    const navigate = useNavigate();
     const [streamTitle, setStreamTitle] = useState('My Awesome Stream');
     const [privacy, setPrivacy] = useState<'public' | 'private' | 'paid'>('public');
+    const [coverPreview, setCoverPreview] = useState<string>(liveGamingStudio);
+    const coverInputRef = useRef<HTMLInputElement>(null);
     
     // Config States
     const [price, setPrice] = useState('');
@@ -222,6 +237,55 @@ export default function StreamSetup() {
                                     className="w-full bg-dark-900 border border-dark-600 rounded-xl p-4 text-white font-bold focus:border-brand-500 outline-none transition-all disabled:opacity-50"
                                     disabled={isLive}
                                 />
+                            </div>
+
+                            {/* Live Broadcast Cover Image Selector */}
+                            <div>
+                                <div className="flex items-center justify-between mb-2">
+                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2">
+                                        <ImageIcon size={12} /> Stream Preview Image
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => coverInputRef.current?.click()}
+                                        disabled={isLive}
+                                        className="text-[10px] font-black uppercase tracking-widest text-brand-500 hover:text-white flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                                    >
+                                        <UploadCloud size={13} /> Upload Image
+                                    </button>
+                                    <input
+                                        ref={coverInputRef}
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                                setCoverPreview(URL.createObjectURL(file));
+                                            }
+                                        }}
+                                    />
+                                </div>
+                                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                                    {STREAM_COVER_PRESETS.map((preset) => (
+                                        <button
+                                            key={preset.id}
+                                            type="button"
+                                            disabled={isLive}
+                                            onClick={() => setCoverPreview(preset.image)}
+                                            className={`relative aspect-video rounded-[5px] overflow-hidden border transition-all ${
+                                                coverPreview === preset.image
+                                                    ? 'border-[#fb8a55] ring-1 ring-[#fb8a55]'
+                                                    : 'border-white/10 hover:border-white/30'
+                                            }`}
+                                        >
+                                            <img src={preset.image} alt={preset.label} className="w-full h-full object-cover" />
+                                            <span className="absolute inset-x-0 bottom-0 bg-black/70 text-[8px] font-black uppercase tracking-wider text-white py-0.5 truncate px-1">
+                                                {preset.label}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
 
                             {/* Tag Input */}
@@ -426,9 +490,53 @@ export default function StreamSetup() {
 
                 </div>
 
-                {/* Right Column: Top Tippers */}
-                <div className="xl:col-span-1">
-                    <div className="bg-dark-800 border border-dark-700 rounded-2xl p-8 shadow-xl h-full">
+                {/* Right Column: Live Content Preview & Top Tippers */}
+                <div className="xl:col-span-1 space-y-6">
+                    {/* Live Preview of Content Card */}
+                    <div className="bg-dark-800 border border-dark-700 rounded-2xl p-6 shadow-xl">
+                        <div className="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
+                            <div className="flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <h2 className="text-sm font-black text-white uppercase tracking-tighter">Live Content Preview</h2>
+                            </div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-gray-500">{privacy.toUpperCase()}</span>
+                        </div>
+                        <div className="bg-[#0f0f0f] border border-white/10 rounded-xl overflow-hidden shadow-lg">
+                            <div className="relative aspect-video bg-black overflow-hidden">
+                                <img
+                                    src={coverPreview}
+                                    alt={streamTitle || 'Stream Preview'}
+                                    className="w-full h-full object-cover"
+                                />
+                                <div className="absolute top-2.5 left-2.5 bg-red-600 text-white text-[8px] font-black px-2 py-0.5 rounded-sm uppercase tracking-widest flex items-center gap-1">
+                                    <span className="w-1 h-1 bg-white rounded-full animate-pulse"></span> {isLive ? 'LIVE' : 'PREVIEW'}
+                                </div>
+                                <div className="absolute top-2.5 right-2.5 bg-yellow-500 text-black text-[8px] font-black px-2 py-0.5 rounded-sm uppercase tracking-widest">
+                                    {privacy === 'paid' ? `${price || '50'} LSC` : privacy === 'private' ? `Tier ${minTier}+` : 'FREE'}
+                                </div>
+                                <div className="absolute bottom-2.5 left-2.5 bg-black/70 px-2 py-0.5 rounded-sm text-[9px] font-black text-white flex items-center gap-1 tabular-nums">
+                                    <Users size={10} className="text-[#fb8a55]" /> {stats.viewers.toLocaleString()}
+                                </div>
+                            </div>
+                            <div className="p-3.5 space-y-2">
+                                <h3 className="text-xs font-black text-white uppercase tracking-tight truncate">{streamTitle || 'Untitled Broadcast'}</h3>
+                                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider truncate">
+                                    @{currentUser?.username || 'creator'}
+                                </p>
+                                {tags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pt-1">
+                                        {tags.slice(0, 4).map(t => (
+                                            <span key={t} className="text-[9px] font-bold px-2 py-0.5 rounded bg-white/5 text-gray-300 border border-white/10">
+                                                #{t}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-dark-800 border border-dark-700 rounded-2xl p-8 shadow-xl">
                         <div className="flex items-center gap-3 mb-8 border-b border-white/5 pb-4">
                             <Trophy size={20} className="text-yellow-500" />
                             <h2 className="text-lg font-black text-white uppercase tracking-tighter">Top Supporters</h2>

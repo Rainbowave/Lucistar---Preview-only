@@ -1,258 +1,638 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  X,
+  Send,
+  Minus,
+  Maximize2,
+  MessageCircle,
+  ChevronUp,
+  ChevronDown,
+  Heart,
+  Plus,
+} from 'lucide-react';
+import { getShatterAvatar, resolveSafeAvatarUrl } from '../utils/shatterMedia';
 
-import React, { useState, useEffect } from 'react';
-import { MessageCircle, Heart, X, Send, MessageSquare, Settings, UserPlus, Search } from 'lucide-react';
+interface ChatBarProps {
+  user?: any;
+  currentMode?: 'dating' | 'adult';
+  onModeChange?: (mode: 'dating' | 'adult') => void;
+  onLogout?: () => void;
+}
 
-// Mock data for the bar
-const mockUsers = [
-  { id: '1', name: 'Sarah Noir', avatar: 'https://picsum.photos/100/100?random=m1', type: 'message' },
-  { id: '2', name: 'Neon Rider', avatar: 'https://picsum.photos/100/100?random=m2', type: 'message' },
-  { id: '3', name: 'Velvet Circle', avatar: 'https://picsum.photos/100/100?random=i1', type: 'intimacy' },
-  { id: '4', name: 'Gamer Pro', avatar: 'https://picsum.photos/100/100?random=m3', type: 'message' },
-  { id: '5', name: 'Cosplay Hub', avatar: 'https://picsum.photos/100/100?random=i2', type: 'intimacy' },
-  { id: '6', name: 'Jessica', avatar: 'https://picsum.photos/100/100?random=m4', type: 'message' },
-  { id: '7', name: 'Night Owl', avatar: 'https://picsum.photos/100/100?random=i3', type: 'intimacy' },
+interface OnlineContact {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string;
+  status: 'online' | 'busy';
+  unread?: number;
+  lastMsg: string;
+  category: 'message' | 'intimacy';
+}
+
+const DEFAULT_ONLINE_CONTACTS: OnlineContact[] = [
+  {
+    id: 'maya_lin',
+    name: 'Maya Lin',
+    username: 'mayalin_art',
+    avatar: getShatterAvatar('mayalin_art'),
+    status: 'online',
+    unread: 2,
+    lastMsg: 'Loved your latest drop! Open for a collab?',
+    category: 'message',
+  },
+  {
+    id: 'kenji_sato',
+    name: 'Kenji Sato',
+    username: 'kenjiverse',
+    avatar: getShatterAvatar('kenjiverse'),
+    status: 'online',
+    lastMsg: 'Just queued a 5x ticket pool in Arcade!',
+    category: 'message',
+  },
+  {
+    id: 'sarah_noir',
+    name: 'Sarah Noir',
+    username: 'sarahnoir',
+    avatar: getShatterAvatar('sarahnoir'),
+    status: 'online',
+    unread: 1,
+    lastMsg: 'Are you joining the sanctuary stream tonight?',
+    category: 'intimacy',
+  },
+  {
+    id: 'elena_sound',
+    name: 'Elena Rostova',
+    username: 'elena_sound',
+    avatar: getShatterAvatar('elena_sound'),
+    status: 'busy',
+    lastMsg: 'Mixing soundscapes for the Intimacy Circle.',
+    category: 'intimacy',
+  },
+  {
+    id: 'neon_rider',
+    name: 'Neon Rider',
+    username: 'neon_rider',
+    avatar: getShatterAvatar('neon_rider'),
+    status: 'online',
+    lastMsg: 'Nice pull on the collector card!',
+    category: 'message',
+  },
+  {
+    id: 'mira_synth',
+    name: 'Mira Synth',
+    username: 'mira_synth',
+    avatar: getShatterAvatar('mira_synth'),
+    status: 'online',
+    lastMsg: 'Let me know when your commissions open.',
+    category: 'intimacy',
+  },
+  {
+    id: 'velvet_echo',
+    name: 'Velvet Echo',
+    username: 'velvet_echo',
+    avatar: getShatterAvatar('velvet_echo'),
+    status: 'online',
+    lastMsg: 'Thanks for backing the room pool!',
+    category: 'intimacy',
+  },
+  {
+    id: 'ink_chronicle',
+    name: 'Ink Chronicle',
+    username: 'ink_chronicle',
+    avatar: getShatterAvatar('ink_chronicle'),
+    status: 'busy',
+    lastMsg: 'Chapter 4 comic frames are uploaded.',
+    category: 'message',
+  },
+  {
+    id: 'aurora_k',
+    name: 'Aurora K',
+    username: 'aurora_k',
+    avatar: getShatterAvatar('aurora_k'),
+    status: 'online',
+    lastMsg: 'Uploaded the new studio photo pack!',
+    category: 'message',
+  },
+  {
+    id: 'nadia_sky',
+    name: 'Nadia Sky',
+    username: 'nadiasky',
+    avatar: getShatterAvatar('nadiasky'),
+    status: 'online',
+    lastMsg: 'Live circle room opens in 10 mins.',
+    category: 'intimacy',
+  },
+  {
+    id: 'kai_neon',
+    name: 'Kai Neon',
+    username: 'kaineon',
+    avatar: getShatterAvatar('kaineon'),
+    status: 'online',
+    lastMsg: 'Down for a co-op arcade run later?',
+    category: 'message',
+  },
+  {
+    id: 'claire_void',
+    name: 'Claire Void',
+    username: 'claire_void',
+    avatar: getShatterAvatar('claire_void'),
+    status: 'busy',
+    lastMsg: 'Finishing a commission sketch right now.',
+    category: 'message',
+  },
+  {
+    id: 'lucas_wave',
+    name: 'Lucas Wave',
+    username: 'lucas_wave',
+    avatar: getShatterAvatar('lucas_wave'),
+    status: 'online',
+    lastMsg: 'Thanks for the support on tonight stream.',
+    category: 'intimacy',
+  },
+  {
+    id: 'sora_flux',
+    name: 'Sora Flux',
+    username: 'soraflux',
+    avatar: getShatterAvatar('soraflux'),
+    status: 'online',
+    lastMsg: 'Saw your latest work, looks incredible!',
+    category: 'message',
+  },
+  {
+    id: 'jade_prism',
+    name: 'Jade Prism',
+    username: 'jade_prism',
+    avatar: getShatterAvatar('jade_prism'),
+    status: 'online',
+    lastMsg: 'Circle gallery updated with 6 new frames.',
+    category: 'intimacy',
+  },
+  {
+    id: 'kuro_blade',
+    name: 'Kuro Blade',
+    username: 'kuro_blade',
+    avatar: getShatterAvatar('kuro_blade'),
+    status: 'online',
+    lastMsg: 'New comic chapter live in Explore.',
+    category: 'message',
+  },
 ];
 
-export const ChatBar = () => {
-  const [activeTab, setActiveTab] = useState<'messages' | 'intimacy'>('messages');
+export const ChatBar: React.FC<ChatBarProps> = () => {
+  const navigate = useNavigate();
   const [activeChats, setActiveChats] = useState<any[]>([]);
-  const [showAddUser, setShowAddUser] = useState(false);
-  const [searchUsername, setSearchUsername] = useState('');
-
-  const toggleChat = (user: any) => {
-    if (activeChats.find(c => c.id === user.id)) {
-      closeChat(user.id);
-    } else {
-      setActiveChats([user]);
-    }
-  };
+  const [isTrayOpen, setIsTrayOpen] = useState(false);
+  const [barFilter, setBarFilter] = useState<'all' | 'intimacy'>('all');
 
   useEffect(() => {
     const handleOpenChat = (e: Event) => {
       const customEvent = e as CustomEvent;
       if (customEvent.detail && customEvent.detail.user) {
-        const user = customEvent.detail.user;
-        // Format user to match ChatBar's expected structure
+        const u = customEvent.detail.user;
         const formattedUser = {
-          id: user.id,
-          name: user.displayName || user.username || 'User',
-          avatar: user.avatar || 'https://picsum.photos/100/100',
-          type: 'message'
+          id: u.id || Date.now().toString(),
+          name: u.displayName || u.username || 'User',
+          username: u.username || 'user',
+          avatar: resolveSafeAvatarUrl(u.avatar || u.avatarUrl, u.username || u.id),
+          lastMsg: u.lastMsg || 'Hey! I saw your latest work, it looks great.',
+          type: 'message',
         };
-        setActiveTab('messages');
-        setActiveChats([formattedUser]);
+        setActiveChats((prev) => {
+          const exists = prev.some((c) => c.id === formattedUser.id);
+          if (exists) return prev;
+          return [...prev.slice(-1), formattedUser];
+        });
       }
     };
 
     window.addEventListener('openChat', handleOpenChat);
-    return () => window.removeEventListener('openChat', handleOpenChat);
+    return () => {
+      window.removeEventListener('openChat', handleOpenChat);
+    };
   }, []);
 
+  const visibleContacts = useMemo(() => {
+    if (barFilter === 'intimacy') {
+      return DEFAULT_ONLINE_CONTACTS.filter((c) => c.category === 'intimacy');
+    }
+    return DEFAULT_ONLINE_CONTACTS;
+  }, [barFilter]);
+
+  const openContactChat = (contact: OnlineContact) => {
+    setActiveChats((prev) => {
+      const exists = prev.some((c) => c.id === contact.id);
+      if (exists) return prev.filter((c) => c.id !== contact.id).concat(contact);
+      return [...prev.slice(-1), contact];
+    });
+    setIsTrayOpen(false);
+  };
+
   const closeChat = (userId: string) => {
-    setActiveChats(activeChats.filter(c => c.id !== userId));
+    setActiveChats((prev) => prev.filter((c) => c.id !== userId));
   };
 
-  const handleAddUser = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchUsername.trim()) return;
-    
-    const newUser = {
-        id: Date.now().toString(),
-        name: searchUsername,
-        avatar: `https://picsum.photos/100/100?random=${Date.now()}`,
-        type: 'message'
-    };
-    
-    setActiveChats([newUser]);
-    setSearchUsername('');
-    setShowAddUser(false);
-  };
-
-  const filteredUsers = mockUsers.filter(u => 
-    activeTab === 'messages' ? u.type === 'message' : u.type === 'intimacy'
+  const totalUnread = useMemo(
+    () => DEFAULT_ONLINE_CONTACTS.reduce((sum, c) => sum + (c.unread || 0), 0),
+    []
   );
 
   return (
-    <div className="fixed right-4 bottom-4 flex flex-col items-end gap-4 z-[60] pointer-events-none">
-      {/* Active Chat Windows - Docked on top of the bar */}
-      <div className="flex flex-col items-end gap-4 pointer-events-auto">
-        {activeChats.map(chat => (
-          <ChatWindow key={chat.id} user={chat} onClose={() => closeChat(chat.id)} />
-        ))}
-      </div>
-
-      {/* Add User Search Bar */}
-      {showAddUser && (
-          <div className="bg-dark-950/95 backdrop-blur-2xl border border-white/10 rounded-[5px] px-4 py-2 pointer-events-auto shadow-2xl animate-in slide-in-from-bottom-4 duration-300">
-              <form onSubmit={handleAddUser} className="flex items-center gap-2">
-                  <span className="text-brand-500 font-black text-sm">@</span>
-                  <input 
-                    autoFocus
-                    type="text"
-                    value={searchUsername}
-                    onChange={(e) => setSearchUsername(e.target.value.replace(/^@/, ''))}
-                    placeholder="username"
-                    className="bg-transparent border-none text-white text-sm focus:outline-none w-32 font-bold"
-                  />
-                  <button type="submit" className="p-1.5 bg-brand-500 text-white rounded-[5px] hover:bg-brand-600 transition-colors">
-                      <Search size={14} />
-                  </button>
-                  <button type="button" onClick={() => setShowAddUser(false)} className="p-1.5 text-gray-500 hover:text-white transition-colors">
-                      <X size={14} />
-                  </button>
-              </form>
-          </div>
-      )}
-
-      {/* The Horizontal Message Bar at bottom right */}
-      <div className="flex flex-row items-center border border-white/10 rounded-[5px] pointer-events-auto px-4 py-2 gap-4 h-14 w-fit min-w-[380px]">
-        {/* Flip Toggle - Icons Only */}
-        <div className="flex bg-dark-900 rounded-[5px] p-1 border border-white/5 shrink-0 shadow-inner">
-          <button 
-            onClick={() => setActiveTab('messages')}
-            className={`p-2 rounded-[5px] transition-all flex items-center justify-center ${activeTab === 'messages' ? 'bg-brand-500 text-white shadow-[0_4px_12px_rgba(239,68,68,0.3)]' : 'text-gray-500 hover:text-white'}`}
-            title="Messages"
-          >
-            <MessageSquare size={14} />
-          </button>
-          <button 
-            onClick={() => setActiveTab('intimacy')}
-            className={`p-2 rounded-[5px] transition-all flex items-center justify-center ${activeTab === 'intimacy' ? 'bg-brand-500 text-white shadow-[0_4px_12px_rgba(239,68,68,0.3)]' : 'text-gray-500 hover:text-white'}`}
-            title="Intimacy"
-          >
-            <Heart size={14} fill={activeTab === 'intimacy' ? 'currentColor' : 'none'} />
-          </button>
-        </div>
-
-        {/* Separated Users List - Horizontal */}
-        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar max-w-[300px]">
-          {filteredUsers.map(user => (
-            <button 
-              key={user.id}
-              onClick={() => toggleChat(user)}
-              className={`relative shrink-0 group transition-all active:scale-90 ${activeChats.find(c => c.id === user.id) ? 'scale-110' : 'hover:scale-105'}`}
-            >
-              <div className={`p-0.5 rounded-[5px] transition-all ${activeChats.find(c => c.id === user.id) ? 'bg-brand-500' : 'bg-transparent group-hover:bg-white/20'}`}>
-                <img src={user.avatar} className="w-8 h-8 rounded-[5px] object-cover border-2 border-dark-950" alt={user.name} />
-              </div>
-              <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-dark-950 rounded-[5px] shadow-lg"></div>
-            </button>
+    <>
+      {/* Docked Chat Popups above the Chat Bar */}
+      {activeChats.length > 0 && (
+        <div className="fixed bottom-20 md:bottom-14 right-4 md:right-6 flex items-end gap-3 z-[60] pointer-events-none">
+          {activeChats.map((chat) => (
+            <div key={chat.id} className="pointer-events-auto">
+              <ChatWindow user={chat} onClose={() => closeChat(chat.id)} />
+            </div>
           ))}
         </div>
+      )}
 
-        {/* Message Button from Header */}
-        <div className="h-8 w-px bg-white/10 mx-1" />
-        <button 
-            onClick={() => setShowAddUser(!showAddUser)}
-            className={`p-2.5 ${showAddUser ? 'bg-brand-500 text-white' : 'bg-white/5 text-gray-400 hover:text-white'} rounded-[5px] transition-all relative group`}
-            title="Add User"
-        >
-            <UserPlus size={20} />
-        </button>
-        <button 
-            onClick={() => window.location.hash = '#/chat'}
-            className="p-2.5 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white rounded-[5px] transition-all relative group"
-            title="Full Messenger"
-        >
-            <MessageCircle size={20} />
-            <div className="absolute bottom-full right-0 mb-3 px-3 py-1.5 bg-dark-800 border border-white/10 rounded-lg text-[10px] font-black uppercase tracking-widest text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all pointer-events-none shadow-xl translate-y-2 group-hover:translate-y-0">
-                Open Messenger
+      {/* Full-Line Desktop Bottom Chat Bar: Half tucked at bottom at rest, smoothly unfolds on hover */}
+      <div
+        className={`group/chatbar hidden md:flex fixed bottom-0 left-0 right-0 w-full h-12 bg-[#161922]/95 backdrop-blur-xl border-t border-white/10 z-[55] px-3 items-center gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out ${
+          isTrayOpen ? 'translate-y-0' : 'translate-y-6 hover:translate-y-0'
+        }`}
+      >
+        {/* Left & Center Whole-Line Users Dock with Plus Icon */}
+        <div className="flex-1 min-w-0 flex items-center gap-2 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setIsTrayOpen((prev) => !prev)}
+            className="w-8 h-8 rounded-[4px] bg-[#232836] hover:bg-[#fb8a55] text-gray-200 hover:text-[#14161e] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            title="Start New Chat"
+            aria-label="Add Chat"
+          >
+            <Plus size={16} />
+          </button>
+
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+            {visibleContacts.map((contact) => {
+              const isOpen = activeChats.some((c) => c.id === contact.id);
+              return (
+                <button
+                  key={contact.id}
+                  type="button"
+                  onClick={() => openContactChat(contact)}
+                  className={`relative group shrink-0 w-8 h-8 rounded-[4px] overflow-visible transition-transform cursor-pointer ${
+                    isOpen ? 'ring-2 ring-[#fb8a55] -translate-y-0.5' : 'hover:-translate-y-0.5'
+                  }`}
+                  title={`${contact.name} (@${contact.username}) — Click to chat`}
+                >
+                  <img
+                    src={contact.avatar}
+                    alt={contact.name}
+                    referrerPolicy="no-referrer"
+                    className="w-8 h-8 rounded-[4px] object-cover"
+                  />
+                  <span
+                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#161922] ${
+                      contact.category === 'intimacy' && barFilter === 'intimacy'
+                        ? 'bg-pink-500'
+                        : contact.status === 'online'
+                          ? 'bg-emerald-500'
+                          : 'bg-amber-400'
+                    }`}
+                  />
+                  {contact.unread && contact.unread > 0 && !isOpen && (
+                    <span className="absolute -top-1 -right-1 px-1 min-w-[14px] h-[14px] rounded-[3px] bg-[#fb8a55] text-[#14161e] text-[8px] font-black flex items-center justify-center tabular-nums">
+                      {contact.unread}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right Controls: Chat + Intimacy + Full Width Chat */}
+        <div className="relative flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setBarFilter('all');
+              setIsTrayOpen((prev) => !prev);
+            }}
+            className={`h-8 px-3 rounded-[4px] text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+              barFilter === 'all' || isTrayOpen
+                ? 'bg-[#fb8a55] text-[#14161e]'
+                : 'bg-[#232836] hover:bg-[#2d3345] text-white'
+            }`}
+            title="Toggle Quick Chat"
+          >
+            <MessageCircle size={13} />
+            <span>Chat</span>
+            {totalUnread > 0 && (
+              <span className="px-1.5 py-0.5 rounded-[3px] bg-[#151820]/25 text-[9px] font-black tabular-nums leading-none">
+                {totalUnread}
+              </span>
+            )}
+            {isTrayOpen ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setBarFilter((prev) => (prev === 'intimacy' ? 'all' : 'intimacy'));
+              setIsTrayOpen(true);
+            }}
+            className={`h-8 px-3 rounded-[4px] text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+              barFilter === 'intimacy'
+                ? 'bg-pink-500 text-white'
+                : 'bg-[#232836] hover:bg-pink-500/20 text-pink-300 hover:text-white'
+            }`}
+            title="Intimacy Circles Chat"
+          >
+            <Heart size={13} fill={barFilter === 'intimacy' ? 'currentColor' : 'none'} />
+            <span>Intimacy</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/chat')}
+            className="h-8 px-2.5 rounded-[4px] bg-[#232836] hover:bg-[#fb8a55] text-gray-200 hover:text-[#14161e] flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+            title="Full Width Chat"
+            aria-label="Open Full Width Chat"
+          >
+            <Maximize2 size={13} />
+          </button>
+
+          {isTrayOpen && (
+            <div className="absolute bottom-full right-0 mb-2 w-80 bg-[#1a1e28] border border-white/10 rounded-[6px] shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="px-3 py-2.5 bg-[#151820] border-b border-white/10 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-black uppercase tracking-widest text-white flex items-center gap-1.5">
+                  {barFilter === 'intimacy' ? (
+                    <>
+                      <Heart size={12} className="text-pink-400" fill="currentColor" /> Intimacy Mode
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle size={12} className="text-[#fb8a55]" /> Chat Messages
+                    </>
+                  )}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setBarFilter('all')}
+                    className={`px-2 py-0.5 rounded-[3px] text-[9px] font-black uppercase cursor-pointer ${
+                      barFilter === 'all' ? 'bg-[#fb8a55] text-[#14161e]' : 'bg-[#232836] text-gray-300'
+                    }`}
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBarFilter('intimacy')}
+                    className={`px-2 py-0.5 rounded-[3px] text-[9px] font-black uppercase cursor-pointer ${
+                      barFilter === 'intimacy' ? 'bg-pink-500 text-white' : 'bg-[#232836] text-pink-300'
+                    }`}
+                  >
+                    Intimacy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsTrayOpen(false)}
+                    className="p-1 rounded-[4px] text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              </div>
+              <div className="max-h-64 overflow-y-auto no-scrollbar divide-y divide-white/5">
+                {visibleContacts.map((contact) => (
+                  <button
+                    key={contact.id}
+                    type="button"
+                    onClick={() => openContactChat(contact)}
+                    className="w-full px-3 py-2.5 flex items-center gap-2.5 hover:bg-white/[0.04] transition-colors text-left cursor-pointer"
+                  >
+                    <div className="relative shrink-0">
+                      <img
+                        src={contact.avatar}
+                        alt={contact.name}
+                        referrerPolicy="no-referrer"
+                        className="w-8 h-8 rounded-[4px] object-cover"
+                      />
+                      <span
+                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#1a1e28] ${
+                          contact.category === 'intimacy'
+                            ? 'bg-pink-500'
+                            : contact.status === 'online'
+                              ? 'bg-emerald-500'
+                              : 'bg-amber-400'
+                        }`}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white truncate">{contact.name}</span>
+                        {contact.unread && contact.unread > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-[3px] bg-[#fb8a55] text-[#14161e] text-[9px] font-black tabular-nums leading-none">
+                            {contact.unread}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-gray-400 truncate">{contact.lastMsg}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <div className="p-2 bg-[#151820] border-t border-white/10 grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsTrayOpen(false);
+                    navigate('/intimacy');
+                  }}
+                  className="py-2 rounded-[4px] bg-pink-500/20 hover:bg-pink-500 text-pink-200 hover:text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Intimacy Circles
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsTrayOpen(false);
+                    navigate('/chat');
+                  }}
+                  className="py-2 rounded-[4px] bg-[#232836] hover:bg-[#fb8a55] text-white hover:text-[#14161e] text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Full Width Chat
+                </button>
+              </div>
             </div>
-        </button>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
-const ChatWindow = ({ user, onClose }: { user: any, onClose: () => void }) => {
+interface ChatWindowProps {
+  user: any;
+  onClose: () => void;
+}
+
+const ChatWindow: React.FC<ChatWindowProps> = ({ user, onClose }) => {
+  const navigate = useNavigate();
+  const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState('');
-  const [isGlowing, setIsGlowing] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, text: "Hey! I saw your latest post, it's amazing! 🔥", time: "10:42 AM", isMine: false },
-    { id: 2, text: "Thank you so much! Really appreciate the support. ❤️", time: "10:45 AM", isMine: true }
+    { id: 1, text: user.lastMsg || 'Hey! I saw your latest work, it looks great.', time: '10:42 AM', isMine: false },
+    { id: 2, text: 'Thank you! Really appreciate the feedback.', time: '10:45 AM', isMine: true },
   ]);
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) return;
-    
-    setMessages([...messages, {
-      id: Date.now(),
-      text: message,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isMine: true
-    }]);
-    
+  const quickReplies = ['Hello!', 'Great work', 'Commissions open?', 'Sounds good!'];
+
+  const handleSend = (textToSend?: string) => {
+    const text = (textToSend || message).trim();
+    if (!text) return;
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isMine: true,
+      },
+    ]);
+
     setMessage('');
-    
-    // Trigger glow effect
-    setIsGlowing(true);
-    setTimeout(() => setIsGlowing(false), 1000);
+  };
+
+  const handleProfileDirect = () => {
+    const username = user.username || user.name.toLowerCase().replace(/\s+/g, '');
+    navigate(`/profile/${username}`);
   };
 
   return (
-    <div className={`w-72 h-fit max-h-[60vh] bg-card border border-white/10 rounded-[5px] shadow-[0_20px_70px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden animate-in slide-in-from-left-8 duration-500 ease-out pointer-events-auto mb-0 transition-all ${isGlowing ? 'shadow-[0_0_30px_rgba(239,68,68,0.4)] border-brand-500/50' : ''}`}>
-      {/* Header - Reversed Buttons and User Info */}
-      <div 
-        className="p-3 border-b border-white/10 flex items-center justify-end bg-dark-900/50 backdrop-blur-md cursor-pointer select-none"
-        onClick={onClose}
-        title="Click to close"
-      >
-        <div className="flex items-center gap-2 text-right">
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-widest leading-none mb-1">{user.name}</h4>
-            <div className="flex items-center justify-end gap-1">
-              <p className="text-[8px] text-emerald-500 font-black uppercase tracking-tighter">Online</p>
-              <div className="w-1 h-1 rounded-[5px] bg-emerald-500 animate-pulse"></div>
-            </div>
-          </div>
-          <div className="relative">
-            <img src={user.avatar} className="w-8 h-8 rounded-[5px] object-cover border border-white/10" alt="" />
-            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border border-dark-900 rounded-[5px] shadow-lg"></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-dark-950/30 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-dark-900/30 [&::-webkit-scrollbar-thumb]:bg-brand-500/30 [&::-webkit-scrollbar-thumb]:rounded-[5px] hover:[&::-webkit-scrollbar-thumb]:bg-brand-500/80 transition-all">
-        <div className="flex flex-col items-center justify-center py-4 opacity-10">
-          <MessageSquare size={16} />
-        </div>
-        
-        {messages.map((msg) => (
-          <div key={msg.id} className={`flex ${msg.isMine ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}>
-            <div className={`max-w-[90%] rounded-[5px] p-3 shadow-lg ${msg.isMine ? 'bg-brand-500/20 border border-brand-500/30 rounded-tr-none' : 'bg-dark-800 border border-white/5 rounded-tl-none'}`}>
-              <p className={`text-[11px] leading-relaxed font-medium ${msg.isMine ? 'text-white' : 'text-gray-200'}`}>{msg.text}</p>
-              <div className={`flex mt-1 ${msg.isMine ? 'justify-end' : 'justify-start'}`}>
-                <span className={`text-[7px] font-black uppercase tracking-tighter ${msg.isMine ? 'text-brand-500/50' : 'text-gray-600'}`}>{msg.time}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Input */}
-      <div className="p-3 bg-dark-900/80 backdrop-blur-md border-t border-white/10">
-        <form 
-          onSubmit={handleSend}
-          className="flex items-center gap-2 bg-dark-950 border border-white/10 rounded-[5px] pl-4 pr-1.5 py-1.5 focus-within:border-brand-500/50 focus-within:ring-1 focus-within:ring-brand-500/50 transition-all shadow-inner"
-        >
-          <input 
-            type="text" 
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Type a message..."
-            className="flex-1 bg-transparent border-none text-[12px] text-white focus:outline-none placeholder:text-gray-600 font-medium"
-          />
-          <button 
-            type="submit"
-            className="w-8 h-8 flex items-center justify-center bg-gradient-to-br from-brand-400 to-brand-600 text-white rounded-[5px] hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:hover:scale-100 shadow-[0_0_15px_rgba(239,68,68,0.3)]"
-            disabled={!message.trim()}
+    <div
+      className={`relative group bg-[#151820] border border-white/10 rounded-[6px] shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 duration-200 pointer-events-auto transition-all ${
+        isMinimized ? 'w-72 h-12' : 'w-80 h-[390px]'
+      }`}
+    >
+      <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between bg-[#1a1e28] select-none">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            onClick={handleProfileDirect}
+            className="relative cursor-pointer group/avatar shrink-0"
+            title={`View ${user.name} profile`}
           >
-            <Send size={14} className="ml-0.5" />
+            <img
+              src={user.avatar}
+              referrerPolicy="no-referrer"
+              className="w-7 h-7 rounded-[4px] object-cover"
+              alt={user.name}
+            />
+            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 ring-2 ring-[#1a1e28] rounded-full" />
+          </div>
+          <div className="min-w-0">
+            <h4
+              onClick={handleProfileDirect}
+              className="text-xs font-bold text-white tracking-tight leading-none truncate hover:text-[#fb8a55] cursor-pointer transition-colors"
+              title={`View ${user.name} profile`}
+            >
+              {user.name}
+            </h4>
+            <span className="text-[9px] text-emerald-400 font-normal tracking-tight block mt-0.5">
+              Active Now
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setIsMinimized(!isMinimized)}
+            className="p-1 rounded-[3px] text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            title={isMinimized ? 'Restore chat' : 'Minimize chat'}
+          >
+            <Minus size={13} />
           </button>
-        </form>
+          <button
+            type="button"
+            onClick={() => navigate('/chat')}
+            className="p-1 rounded-[3px] text-gray-400 hover:text-[#fb8a55] hover:bg-white/10 transition-colors cursor-pointer"
+            title="Open Full Messenger"
+          >
+            <Maximize2 size={13} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-[3px] text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            title="Close chat"
+          >
+            <X size={13} />
+          </button>
+        </div>
       </div>
+
+      {!isMinimized && (
+        <>
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#151820] text-xs">
+            {messages.map((msg) => (
+              <div key={msg.id} className={`flex ${msg.isMine ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-[85%] rounded-[5px] px-3 py-2 ${
+                    msg.isMine
+                      ? 'bg-[#fb8a55]/20 text-white border border-[#fb8a55]/30'
+                      : 'bg-[#1a1e28] text-gray-200 border border-white/5'
+                  }`}
+                >
+                  <p className="leading-relaxed font-normal">{msg.text}</p>
+                  <div className={`flex mt-1 ${msg.isMine ? 'justify-end' : 'justify-start'}`}>
+                    <span className="text-[8px] text-gray-400 font-mono tabular-nums">{msg.time}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="px-3 py-1.5 bg-[#1a1e28] border-t border-white/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {quickReplies.map((reply, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleSend(reply)}
+                className="px-2 py-0.5 rounded-[3px] bg-white/5 hover:bg-white/10 text-[9px] text-gray-300 font-normal whitespace-nowrap transition-colors cursor-pointer"
+              >
+                {reply}
+              </button>
+            ))}
+          </div>
+
+          <div className="p-2.5 bg-[#1a1e28] border-t border-white/10">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="flex items-center gap-2 bg-[#151820] border border-white/10 rounded-[5px] px-2.5 py-1.5 focus-within:border-[#fb8a55]/60"
+            >
+              <input
+                type="text"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Type a message..."
+                className="flex-1 bg-transparent border-none text-xs text-white focus:outline-none placeholder:text-gray-500 font-normal"
+              />
+              <button
+                type="submit"
+                disabled={!message.trim()}
+                className="p-1.5 bg-[#fb8a55] hover:bg-[#fb8a55]/80 disabled:opacity-40 text-[#14161e] rounded-[3px] transition-all cursor-pointer"
+                title="Send message"
+              >
+                <Send size={12} />
+              </button>
+            </form>
+          </div>
+        </>
+      )}
     </div>
   );
 };

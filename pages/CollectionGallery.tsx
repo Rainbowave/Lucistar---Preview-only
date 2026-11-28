@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, FolderPlus, Image as ImageIcon, Film, BookOpen, Gamepad2, Palette, BarChart2 } from 'lucide-react';
+import { SHATTER_IMAGES } from '../utils/shatterMedia';
 
 export default function CollectionGallery() {
   const navigate = useNavigate();
@@ -10,10 +11,10 @@ export default function CollectionGallery() {
   useEffect(() => {
     // Mock fetching saved items
     setSavedItems([
-      { id: 'c1', type: 'commission', title: 'Custom Anime Character', author: 'art_wizard', image: 'https://picsum.photos/seed/anime/400/300' },
-      { id: 'c2', type: 'commission', title: 'VTuber Model Rigging', author: 'rigger_pro', image: 'https://picsum.photos/seed/vtuber/400/300' },
-      { id: 'p1', type: 'photo', title: 'Cyberpunk Cityscape', author: 'neon_dreams', image: 'https://picsum.photos/seed/cyber/400/300' },
-      { id: 'v1', type: 'video', title: 'Animation Reel 2024', author: 'animator_x', image: 'https://picsum.photos/seed/reel/400/300' }
+      { id: 'c1', type: 'commission', title: 'Custom Anime Character', author: 'art_wizard', image: SHATTER_IMAGES.comic },
+      { id: 'c2', type: 'commission', title: 'VTuber Model Rigging', author: 'rigger_pro', image: SHATTER_IMAGES.collectible },
+      { id: 'p1', type: 'photo', title: 'Cyberpunk Cityscape', author: 'neon_dreams', image: SHATTER_IMAGES.city },
+      { id: 'v1', type: 'video', title: 'Animation Reel 2024', author: 'animator_x', image: SHATTER_IMAGES.studio }
     ]);
   }, []);
 
@@ -23,15 +24,16 @@ export default function CollectionGallery() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pb-20">
+    <div className="min-h-screen bg-[#151820] pb-20">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-white/5 px-8 py-4 flex items-center justify-between">
+      <div className="sticky top-0 z-50 bg-[#1a1e28]/95 backdrop-blur-xl px-8 py-4 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-4">
           <button 
+            type="button"
             onClick={() => navigate(-1)}
-            className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-all"
+            className="p-2 bg-[#232836] hover:bg-[#2d3344] rounded-lg text-gray-200 hover:text-white transition-all whitespace-nowrap"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </button>
           <h2 className="text-sm font-black text-white uppercase tracking-widest">My Collection Gallery</h2>
         </div>
@@ -39,7 +41,7 @@ export default function CollectionGallery() {
 
       <div className="max-w-7xl mx-auto px-8 mt-8">
         {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-4 mb-8">
+        <div className="flex flex-wrap items-center gap-3 mb-8">
           {[
             { id: 'all', label: 'All Saved', icon: FolderPlus },
             { id: 'commission', label: 'Commissions', icon: Palette },
@@ -51,11 +53,12 @@ export default function CollectionGallery() {
           ].map(tab => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`font-black px-4 py-2.5 rounded-[5px] text-[10px] uppercase tracking-widest shadow-xl transition-all flex items-center gap-2 border ${
+              className={`font-black px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-widest transition-all flex items-center gap-2 whitespace-nowrap ${
                 activeTab === tab.id 
-                ? 'bg-white text-black border-white' 
-                : 'bg-dark-800 text-gray-400 border-white/10 hover:bg-dark-700'
+                ? 'bg-[#fb8a55] text-[#14161e]' 
+                : 'bg-[#232836] text-gray-300 hover:bg-[#2d3344] hover:text-white'
               }`}
             >
               <tab.icon size={14} />
@@ -69,7 +72,7 @@ export default function CollectionGallery() {
           {filteredItems.map(item => (
             <div 
               key={item.id} 
-              className="bg-[#1a1a1a] border border-white/5 rounded-[5px] overflow-hidden group cursor-pointer hover:border-brand-500/50 transition-all"
+              className="bg-[#1a1e28] rounded-xl overflow-hidden group cursor-pointer hover:bg-[#232836] transition-all"
               onClick={() => {
                 if (item.type === 'commission') navigate(`/commission/${item.id}`);
                 // Add other navigations here

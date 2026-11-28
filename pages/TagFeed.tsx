@@ -11,6 +11,7 @@ import { PostCard } from '../components/PostCard';
 import { TipModal } from '../components/TipModal';
 import { CommentsModal } from '../components/comments/CommentsModal';
 import { CreatePostModal } from '../components/CreatePostModal';
+import { getShatterAvatar, getShatterImage } from '../utils/shatterMedia';
 
 export default function TagFeed() {
     const { tag } = useParams();
@@ -89,12 +90,12 @@ export default function TagFeed() {
                     category: cleanTag,
                     title: `${cleanTag} Vibes #${i + 1}`,
                     content: `Exploring the best of #${cleanTag}. This is some auto-generated content for the feed.`,
-                    thumbnailUrl: `https://picsum.photos/600/${i % 2 === 0 ? 800 : 450}?random=${cleanTag}${i}${cursor}`,
+                    thumbnailUrl: getShatterImage(`${cleanTag}_${i}_${cursor || 0}`),
                     userId: `u_${i}`,
                     user: { 
                         username: `Creator_${i}`, 
                         displayName: `Artist ${i}`, 
-                        avatar: `https://picsum.photos/50/50?random=u${i}`,
+                        avatar: getShatterAvatar(`tag_u_${i}`),
                         isVerified: i % 3 === 0
                     },
                     heat: Math.floor(Math.random() * 5000) + 100,
@@ -231,9 +232,9 @@ export default function TagFeed() {
                                 <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mt-2">Be the first to post with #{cleanTag}</p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="columns-1 sm:columns-3 gap-4 space-y-4">
                                 {feedItems.map((item: any, index) => (
-                                    <div key={`${item.id}-${index}`} className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                    <div key={`${item.id}-${index}`} className="break-inside-avoid mb-4 block w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
                                         <PostCard 
                                             id={item.id} 
                                             type={item.type || 'photo'} 
@@ -246,7 +247,8 @@ export default function TagFeed() {
                                             ownerId={item.userId}
                                             author={item.user}
                                             isPromoted={item.isPromoted} 
-                                            compact={true} 
+                                            compact={true}
+                                            masonry={true}
                                             onTip={(id) => { setSelectedPostId(id); setTipModalOpen(true); }} 
                                             onCommentClick={(id) => { setSelectedPostId(id); setCommentsModalOpen(true); }} 
                                         />

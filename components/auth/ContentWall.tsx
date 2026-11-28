@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../services/db';
+import { getShatterImage, resolveSafeMediaUrl } from '../../utils/shatterMedia';
 
 export const ContentWall = () => {
     const navigate = useNavigate();
@@ -16,15 +17,15 @@ export const ContentWall = () => {
             if (allPosts && allPosts.length > 0) {
                 // Shuffle and duplicate to ensure enough content for many columns
                 const shuffled = [...allPosts, ...allPosts, ...allPosts].sort(() => 0.5 - Math.random());
-                displayItems = shuffled.slice(0, 150).map((p: any) => ({
+                displayItems = shuffled.slice(0, 150).map((p: any, idx: number) => ({
                     id: p.id,
-                    url: p.thumbnailUrl || p.url || `https://picsum.photos/400/600?random=${p.id}`,
+                    url: resolveSafeMediaUrl(p.thumbnailUrl || p.url, p.id || idx),
                     type: p.type
                 }));
             } else {
                 displayItems = Array.from({ length: 150 }).map((_, i) => ({
                     id: i + 1000,
-                    url: `https://picsum.photos/400/600?random=auth_${i}`,
+                    url: getShatterImage(`auth_${i}`),
                     type: i % 3 === 0 ? 'LIVE' : i % 5 === 0 ? 'SHORT' : 'PHOTO'
                 }));
             }

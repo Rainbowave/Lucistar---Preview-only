@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { db } from '../../services/db';
 import { useNavigate } from 'react-router-dom';
+import { getShatterAvatar, getShatterImage } from '../../utils/shatterMedia';
 
 interface VerificationRequest {
     id: number;
@@ -38,7 +39,7 @@ const VerificationCard: React.FC<{
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                         <div className="relative">
-                            <img src={`https://picsum.photos/100/100?random=${req.user}`} className="w-12 h-12 rounded-xl bg-dark-700 object-cover border border-white/5" alt="" />
+                            <img src={getShatterAvatar(req.user)} referrerPolicy="no-referrer" className="w-12 h-12 rounded-xl bg-dark-700 object-cover border border-white/5" alt="" />
                             <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full border-2 border-dark-900 flex items-center justify-center text-[8px] font-black text-black">!</div>
                         </div>
                         <div>
@@ -83,7 +84,8 @@ const VerificationCard: React.FC<{
                         </div>
                         <div className="aspect-[4/3] bg-black rounded-xl overflow-hidden border-2 border-dark-700 group-hover:border-brand-500/20 transition-all shadow-2xl relative">
                             <img 
-                                src={`https://picsum.photos/600/800?random=${req.id}`} 
+                                src={getShatterImage(req.id)} 
+                                referrerPolicy="no-referrer"
                                 className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500" 
                                 alt="Selfie Proof"
                             />

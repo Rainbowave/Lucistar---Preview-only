@@ -4,6 +4,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle, ChevronLeft, Loader2, Search, Globe } from 'lucide-react';
 import { AgeGate } from '../../components/auth/AgeGate';
 import { db } from '../../services/db';
+import { SHATTER_IMAGES, getShatterAvatar } from '../../utils/shatterMedia';
+import datingSanctuaryBanner from '../../src/assets/images/dating_sanctuary_banner_1795766406199.jpg';
+import naughtyRedBanner from '../../src/assets/images/naughty_red_banner_1795766405927.jpg';
 
 type RegisterStep = 'age' | 'region' | 'basics' | 'identity' | 'sexuality' | 'space' | 'interests';
 
@@ -66,10 +69,7 @@ export default function Register() {
             await new Promise(resolve => setTimeout(resolve, 2000));
             
             // Generate default background based on sexuality for demo
-            let bgUrl = '';
-            if (formData.sexuality.toLowerCase().includes('gay')) bgUrl = 'https://placehold.co/1200x300/10b981/ffffff?text=Pride'; 
-            else if (formData.sexuality.toLowerCase().includes('lesbian')) bgUrl = 'https://placehold.co/1200x300/db2777/ffffff?text=Pride'; 
-            else bgUrl = ''; 
+            const bgUrl = SHATTER_IMAGES.studio;
 
             const newUser = {
                 username: formData.email.split('@')[0], 
@@ -84,7 +84,7 @@ export default function Register() {
                 role: 'user',
                 status: 'active',
                 joinedAt: new Date().toISOString(),
-                avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.displayName)}&background=a10a39&color=fff`,
+                avatarUrl: getShatterAvatar(formData.displayName || formData.email),
                 backgroundUrl: bgUrl, 
                 walletBalance: 0,
                 followers: 0,
@@ -113,7 +113,7 @@ export default function Register() {
         <div className="min-h-screen bg-dark-900 flex items-center justify-center p-4 relative overflow-hidden">
             {/* Animated Pattern Background */}
             <div className="absolute top-[-150px] left-[-200px] right-[-200px] bottom-[-150px] z-0 pointer-events-none opacity-20 animate-scroll-bg" style={{ 
-                backgroundImage: 'url(https://picsum.photos/200/150?grayscale&blur=2)', 
+                backgroundImage: `url(${SHATTER_IMAGES.crystal})`, 
                 backgroundSize: '200px 150px' 
             }}></div>
             <div className="absolute inset-0 bg-gradient-to-b from-dark-900/60 via-dark-900/90 to-dark-900 pointer-events-none z-10"></div>
@@ -295,27 +295,57 @@ export default function Register() {
 
                     {step === 'space' && (
                         <div className="animate-in fade-in slide-in-from-right-2">
-                            {renderStepHeader("Experience Mode", "Choose your vibe")}
+                            {renderStepHeader("Experience Mode", "Enter your sanctuary or vault")}
                             <div className="space-y-4">
-                                <button onClick={() => { setFormData({...formData, space: 'dating'}); setStep('interests'); }} className={`w-full bg-dark-800 border-2 p-6 rounded-xl flex flex-col gap-4 transition-all group text-left shadow-none ${formData.space === 'dating' ? 'border-brand-second bg-brand-second/5' : 'border-white/5 hover:border-brand-second/50'}`}>
-                                    <div className="flex items-center justify-between">
-                                        <div className="w-10 h-10 bg-brand-second/10 rounded-lg flex items-center justify-center text-brand-second">❤️</div>
-                                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-brand-second px-2 py-1 bg-brand-second/5 rounded border border-brand-second/10 ">Network</span>
+                                <button
+                                    type="button"
+                                    onClick={() => { setFormData({...formData, space: 'dating'}); setStep('interests'); }}
+                                    className={`relative w-full overflow-hidden p-6 rounded-xl flex flex-col gap-4 transition-all group text-left cursor-pointer ${
+                                      formData.space === 'dating'
+                                        ? 'ring-2 ring-[#fb8a55] bg-[#1a1e28]'
+                                        : 'bg-[#1a1e28] hover:ring-1 hover:ring-[#fb8a55]/60'
+                                    }`}
+                                >
+                                    <img
+                                      src={datingSanctuaryBanner}
+                                      alt="Dating Sanctuary"
+                                      referrerPolicy="no-referrer"
+                                      className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 transition-opacity"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#151820]/90 via-[#151820]/75 to-amber-950/35 pointer-events-none" />
+                                    <div className="relative z-10 flex items-center justify-between">
+                                        <div className="w-10 h-10 bg-[#fb8a55]/20 rounded-lg flex items-center justify-center text-[#fb8a55]">❤️</div>
+                                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#fb8a55] px-2.5 py-1 bg-[#151820]/80 rounded">Sanctuary</span>
                                     </div>
-                                    <div>
-                                        <h3 className="font-black text-white text-lg uppercase  tracking-tighter">Dating Mode</h3>
-                                        <p className="text-gray-400 text-xs leading-relaxed mt-1 font-medium">Verified profiles, safe interactions, and relationship-focused discovery.</p>
+                                    <div className="relative z-10">
+                                        <h3 className="font-black text-white text-lg uppercase tracking-tighter">Dating Sanctuary</h3>
+                                        <p className="text-gray-200 text-xs leading-relaxed mt-1 font-medium">Verified profiles, tranquil connections, and serene discovery inside the Dating Sanctuary.</p>
                                     </div>
                                 </button>
 
-                                <button onClick={() => { setFormData({...formData, space: 'adult'}); setStep('interests'); }} className={`w-full bg-dark-800 border-2 p-6 rounded-xl flex flex-col gap-4 transition-all group text-left shadow-none ${formData.space === 'adult' ? 'border-brand-500 bg-brand-500/5' : 'border-white/5 hover:border-brand-500/50'}`}>
-                                    <div className="flex items-center justify-between">
-                                        <div className="w-10 h-10 bg-brand-500/10 rounded-lg flex items-center justify-center text-brand-500">🔥</div>
-                                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-brand-500 px-2 py-1 bg-brand-500/5 rounded border border-brand-500/10 ">Premium Feed</span>
+                                <button
+                                    type="button"
+                                    onClick={() => { setFormData({...formData, space: 'adult'}); setStep('interests'); }}
+                                    className={`relative w-full overflow-hidden p-6 rounded-xl flex flex-col gap-4 transition-all group text-left cursor-pointer ${
+                                      formData.space === 'adult'
+                                        ? 'ring-2 ring-red-500 bg-[#1a1e28]'
+                                        : 'bg-[#1a1e28] hover:ring-1 hover:ring-red-500/60'
+                                    }`}
+                                >
+                                    <img
+                                      src={naughtyRedBanner}
+                                      alt="Naughty Red Mode"
+                                      referrerPolicy="no-referrer"
+                                      className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-opacity"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#151820]/90 via-red-950/55 to-red-900/35 pointer-events-none" />
+                                    <div className="relative z-10 flex items-center justify-between">
+                                        <div className="w-10 h-10 bg-red-600/25 rounded-lg flex items-center justify-center text-red-400">🔥</div>
+                                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-red-300 px-2.5 py-1 bg-red-950/80 rounded">Crimson Vault</span>
                                     </div>
-                                    <div>
-                                        <h3 className="font-black text-white text-lg uppercase  tracking-tighter">Naughty Mode</h3>
-                                        <p className="text-gray-400 text-xs leading-relaxed mt-1 font-medium">Unfiltered content, exclusive media, and privacy-first exploration.</p>
+                                    <div className="relative z-10">
+                                        <h3 className="font-black text-white text-lg uppercase tracking-tighter">Naughty Mode</h3>
+                                        <p className="text-gray-200 text-xs leading-relaxed mt-1 font-medium">Unfiltered crimson vault content, exclusive media, and privacy-first exploration.</p>
                                     </div>
                                 </button>
                             </div>

@@ -129,7 +129,7 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-2">
                         <button 
                             onClick={() => setIsCustomizing(!isCustomizing)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-[5px] text-[10px] font-black uppercase tracking-widest transition-all ${isCustomizing ? 'bg-primary text-black shadow-[0_0_15px_rgba(252,131,71,0.4)]' : 'bg-card text-gray-400 border border-border hover:text-white'}`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-[5px] text-[10px] font-black uppercase tracking-widest transition-all ${isCustomizing ? 'bg-primary text-black shadow-[0_0_15px_rgba(251, 138, 85,0.4)]' : 'bg-card text-gray-400 border border-border hover:text-white'}`}
                         >
                             {isCustomizing ? 'Finish Customizing' : 'Customize Layout'}
                         </button>
@@ -254,15 +254,15 @@ export default function AdminDashboard() {
                                         <AreaChart data={realTrafficData}>
                                             <defs>
                                                 <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
-                                                    <stop offset="5%" stopColor={activeTab === 'revenue' ? '#10b981' : '#fc8347'} stopOpacity={0.8}/>
-                                                    <stop offset="95%" stopColor={activeTab === 'revenue' ? '#10b981' : '#fc8347'} stopOpacity={0}/>
+                                                    <stop offset="5%" stopColor={activeTab === 'revenue' ? '#10b981' : '#fb8a55'} stopOpacity={0.8}/>
+                                                    <stop offset="95%" stopColor={activeTab === 'revenue' ? '#10b981' : '#fb8a55'} stopOpacity={0}/>
                                                 </linearGradient>
                                             </defs>
                                             <XAxis dataKey="name" stroke="#52525b" fontSize={10} tickLine={false} axisLine={false} />
                                             <YAxis stroke="#52525b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(val) => `${val/1000}k`} />
                                             <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                                             <Tooltip contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '5px' }} itemStyle={{ color: '#fff', fontSize: '12px', fontWeight: 'bold' }} />
-                                            <Area type="monotone" dataKey={activeTab === 'revenue' ? 'pv' : 'uv'} stroke={activeTab === 'revenue' ? '#10b981' : '#fc8347'} fill="url(#colorUv)" strokeWidth={3} />
+                                            <Area type="monotone" dataKey={activeTab === 'revenue' ? 'pv' : 'uv'} stroke={activeTab === 'revenue' ? '#10b981' : '#fb8a55'} fill="url(#colorUv)" strokeWidth={3} />
                                         </AreaChart>
                                     </ResponsiveContainer>
                                 </div>

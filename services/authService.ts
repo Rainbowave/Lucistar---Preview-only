@@ -3,6 +3,7 @@ import { User } from '../types';
 import { db } from './db';
 import { auth } from '../firebase';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { SHATTER_IMAGES } from '../utils/shatterMedia';
 
 const USER_KEY = 'cv_user';
 const TOKEN_KEY = 'cv_token';
@@ -100,7 +101,7 @@ export const authService = {
             uid: 'u1', // Sync with id for rules
             username: 'creativesoul',
             displayName: 'Creative Soul',
-            avatarUrl: 'https://picsum.photos/200/200',
+            avatarUrl: SHATTER_IMAGES.portrait,
             isVerified: true,
             followers: 12500,
             isPremium: true, // Mocked as LuciStar status
@@ -127,6 +128,25 @@ export const authService = {
             db.updateUser(user.id, { contentPreference: mode });
         } catch (e) {
             console.error("Failed to update preference", e);
+        }
+    },
+
+    updateWalletBalance: (delta: number): number => {
+        const userStr = localStorage.getItem(USER_KEY);
+        if (!userStr) return 0;
+        try {
+            const user = JSON.parse(userStr);
+            const current = user.walletBalance ?? user.coins ?? 2500;
+            const updated = Math.max(0, current + delta);
+            user.walletBalance = updated;
+            user.coins = updated;
+            localStorage.setItem(USER_KEY, JSON.stringify(user));
+            db.updateWallet(user.id, delta).catch(() => {});
+            window.dispatchEvent(new CustomEvent('balance_updated', { detail: { newBalance: updated } }));
+            return updated;
+        } catch (e) {
+            console.error("Failed to update wallet balance", e);
+            return 0;
         }
     },
 

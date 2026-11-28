@@ -15,6 +15,7 @@ import { db } from '../services/db';
 import { CreatePostModal, PostType } from '../components/CreatePostModal';
 import { PromoteModal } from '../components/PromoteModal';
 import { EditPostModal } from '../components/EditPostModal';
+import { getShatterImage, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 // Map Site Sections to Post Types for filtering
 const SECTION_FILTERS = [
@@ -271,7 +272,11 @@ export default function ManageContent() {
                                     {/* Thumbnail Area */}
                                     <div className="relative h-48 w-full bg-dark-900 shrink-0">
                                         <img 
-                                            src={post.thumbnailUrl || post.url || `https://picsum.photos/400/300?random=${post.id}`} 
+                                            src={resolveSafeMediaUrl(post.thumbnailUrl || post.url, post.id)} 
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = getShatterImage(post.id);
+                                            }}
                                             alt={post.title || 'Content'} 
                                             className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                                             referrerPolicy="no-referrer"

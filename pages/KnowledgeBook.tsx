@@ -13,14 +13,16 @@ import { TipModal } from '../components/TipModal';
 import { CommentsModal } from '../components/comments/CommentsModal';
 import { PostCard } from '../components/PostCard';
 import { ContentHeader } from '../components/ContentHeader';
+import { SHATTER_IMAGES, getShatterAvatar, getShatterImage } from '../utils/shatterMedia';
+import { filterByMultiTagsAndQuery, toggleTagSelection } from '../utils/tagFilter';
 
 const KNOWLEDGE_CATEGORIES = [
-    { id: 'digital-art', title: 'Digital Art', image: 'https://picsum.photos/seed/digitalart/400/300', count: '1.2K' },
-    { id: '3d-modeling', title: '3D Modeling', image: 'https://picsum.photos/seed/3dmodeling/400/300', count: '850' },
-    { id: 'video-editing', title: 'Video Editing', image: 'https://picsum.photos/seed/videoediting/400/300', count: '2.1K' },
-    { id: 'programming', title: 'Programming', image: 'https://picsum.photos/seed/programming/400/300', count: '3.4K' },
-    { id: 'writing', title: 'Writing', image: 'https://picsum.photos/seed/writing/400/300', count: '1.5K' },
-    { id: 'music', title: 'Music', image: 'https://picsum.photos/seed/music/400/300', count: '920' }
+    { id: 'digital-art', title: 'Digital Art', image: SHATTER_IMAGES.comic, count: '1.2K' },
+    { id: '3d-modeling', title: '3D Modeling', image: SHATTER_IMAGES.crystal, count: '850' },
+    { id: 'video-editing', title: 'Video Editing', image: SHATTER_IMAGES.city, count: '2.1K' },
+    { id: 'programming', title: 'Programming', image: SHATTER_IMAGES.collectible, count: '3.4K' },
+    { id: 'writing', title: 'Writing', image: SHATTER_IMAGES.studio, count: '1.5K' },
+    { id: 'music', title: 'Music', image: SHATTER_IMAGES.music, count: '920' }
 ];
 
 // KnowledgeBook component
@@ -29,9 +31,12 @@ export default function KnowledgeBook() {
     const { category } = useParams<{ category: string }>();
     const activeCategory = category && category !== 'all' ? category : 'All';
     
-    // Local Search & View State
+    // Local Search & Multi-Tag State
     const [searchQuery, setSearchQuery] = useState('');
-    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+    const [includedTags, setIncludedTags] = useState<string[]>(
+        activeCategory !== 'All' ? [activeCategory] : []
+    );
+    const [excludedTags, setExcludedTags] = useState<string[]>([]);
 
     const [resources, setResources] = useState<any[]>([]);
     const [interests, setInterests] = useState<Interest[]>(KNOWLEDGE_CATEGORIES);
@@ -45,8 +50,22 @@ export default function KnowledgeBook() {
     const currentUser = authService.getCurrentUser();
     const isAdultMode = currentUser?.contentPreference === 'adult';
 
-    const handleCategoryChange = (newCategory: string) => {
-        navigate(`/knowledge-book/${newCategory === 'All' ? 'all' : newCategory}`);
+    const handleToggleInclude = (tagId: string) => {
+        const { nextList, nextOther } = toggleTagSelection(includedTags, excludedTags, tagId);
+        setIncludedTags(nextList);
+        setExcludedTags(nextOther);
+    };
+
+    const handleToggleExclude = (tagId: string) => {
+        const { nextList, nextOther } = toggleTagSelection(excludedTags, includedTags, tagId);
+        setExcludedTags(nextList);
+        setIncludedTags(nextOther);
+    };
+
+    const handleClearTags = () => {
+        setIncludedTags([]);
+        setExcludedTags([]);
+        navigate('/knowledge-book/all');
     };
 
     // Data Loading
@@ -62,7 +81,7 @@ export default function KnowledgeBook() {
                     title: t.tag,
                     image: t.image,
                     label: t.tag,
-                    count: Math.floor(Math.random() * 1000).toString()
+                    count: '240'
                 }));
 
                 // Merge static and dynamic interests, avoiding duplicates
@@ -85,16 +104,16 @@ export default function KnowledgeBook() {
                         "Streaming Setup",
                         "Color Theory"
                     ][i % 6] + ` - Part ${i+1}`,
-                    thumbnailUrl: `https://picsum.photos/seed/res_${i}/600/${[400, 500, 350][i % 3]}`,
+                    thumbnailUrl: getShatterImage(i + 1),
                     category: merged[i % merged.length]?.title || 'General',
                     user: { 
                         username: `Author_${i}`, 
-                        avatar: `https://picsum.photos/seed/a_${i}/100/100`,
+                        avatar: getShatterAvatar(i),
                         displayName: `User ${i + 1}`
                     },
                     userId: `u_${i}`,
                     date: "Oct 24, 2025",
-                    readTime: `${Math.floor(Math.random() * 10) + 3} min read`,
+                    readTime: `${(i % 8) + 3} min read`,
                     type: 'RESOURCE',
                     isAdult: isAdultMode,
                     content: "A simple guide to help you learn and improve your skills. This covers the basics and some practical tips."
@@ -110,22 +129,11 @@ export default function KnowledgeBook() {
     }, [isAdultMode]);
 
     const filteredResources = useMemo(() => {
-        let filtered = resources;
-        
-        if (activeCategory !== 'All') {
-            filtered = filtered.filter(r => r.category === activeCategory || r.type === 'AD');
-        }
-
-        if (searchQuery) {
-            const lowerQuery = searchQuery.toLowerCase();
-            filtered = filtered.filter(r => r.title && r.title.toLowerCase().includes(lowerQuery));
-        }
-
-        return filtered;
-    }, [resources, activeCategory, searchQuery]);
+        return filterByMultiTagsAndQuery(resources, includedTags, excludedTags, searchQuery);
+    }, [resources, includedTags, excludedTags, searchQuery]);
 
     return (
-        <div className="flex flex-col min-h-screen bg-dark-850">
+        <div className="flex flex-col min-h-screen bg-dark-850 border-x border-white/5">
             <TipModal isOpen={tipModalOpen} onClose={() => setTipModalOpen(false)} creatorName={`Creator ${selectedPostId}`} />
             <CommentsModal isOpen={commentsModalOpen} onClose={() => setCommentsModalOpen(false)} postId={selectedPostId || 0} />
 
@@ -142,31 +150,35 @@ export default function KnowledgeBook() {
                         { label: 'Points', value: '1,250', color: 'text-brand-500' }
                     ]}
                     tags={[{ id: 'All', label: 'All', count: resources.length.toString() }, ...interests.map(i => ({ id: i.title, label: i.title, count: i.count || '0' }))]}
-                    activeTag={activeCategory}
-                    onTagClick={handleCategoryChange}
+                    activeTag={includedTags.length === 0 && excludedTags.length === 0 ? 'All' : ''}
+                    includedTags={includedTags}
+                    excludedTags={excludedTags}
+                    onTagClick={(tag) => tag === 'All' ? handleClearTags() : handleToggleInclude(tag)}
+                    onToggleIncludeTag={handleToggleInclude}
+                    onToggleExcludeTag={handleToggleExclude}
+                    onClearTags={handleClearTags}
                     onAddTag={() => {}}
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
-                    viewMode={viewMode}
-                    onViewModeChange={setViewMode}
                     onCreateClick={() => {}}
                     createLabel="Share Knowledge"
-                    bgImage="https://picsum.photos/seed/knowledge/1920/1080?blur=10"
+                    bgImage={SHATTER_IMAGES.crystal}
                     heroHeight="h-[250px]"
                 />
 
-                <div className="p-4 md:p-10 pb-24 grid grid-cols-1 gap-10">
-                    {/* Content Grid */}
+                <div className="p-4 md:p-6 pb-24 grid grid-cols-1 gap-10">
+                    {/* Content 3-Slice Masonry */}
                     {loading ? (
                         <div className="py-20 flex justify-center shadow-none"><Loader2 className="animate-spin text-brand-500" size={48} /></div>
                     ) : (
-                        <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1'}`}>
+                        <div className="columns-1 sm:columns-3 gap-4 space-y-4">
                             {filteredResources.map((item) => (
-                                <div key={item.id} className="h-full flex flex-col">
+                                <div key={item.id} className="break-inside-avoid mb-4 block w-full">
                                     <PostCard 
                                         {...item}
                                         imageUrl={item.thumbnailUrl}
                                         compact={true}
+                                        masonry={true}
                                         onTip={(id) => { setSelectedPostId(id); setTipModalOpen(true); }}
                                         onCommentClick={(id) => { setSelectedPostId(id); setCommentsModalOpen(true); }}
                                     />

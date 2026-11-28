@@ -2,6 +2,8 @@
 import React, { useState, useRef } from 'react';
 import { Play, Pause, Volume2, VolumeX, Heart, MessageCircle, Gift, Share2, MoreHorizontal, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getShatterAvatar, resolveSafeAvatarUrl, resolveSafeMediaUrl } from '../utils/shatterMedia';
+import { haptics } from '../utils/haptics';
 
 interface VideoCardProps {
     id: number | string;
@@ -54,11 +56,14 @@ export const VideoCard: React.FC<VideoCardProps> = ({
 
     const handleLike = (e: React.MouseEvent) => {
         e.stopPropagation();
+        if (!isLiked) haptics.like();
+        else haptics.unlike();
         setIsLiked(!isLiked);
         setLocalLikes(prev => isLiked ? prev - 1 : prev + 1);
     };
 
-    const avatarUrl = user?.avatar || 'https://picsum.photos/50/50?random=user';
+    const avatarUrl = resolveSafeAvatarUrl(user?.avatar, user?.username || id);
+    const safePoster = resolveSafeMediaUrl(thumbnailUrl, `vid_${id}`);
     const username = user?.username || 'User';
 
     return (
@@ -77,7 +82,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
                         className="flex items-center gap-3 cursor-pointer"
                         onClick={() => navigate(`/profile/${username}`)}
                     >
-                        <img src={avatarUrl} className="w-10 h-10 rounded-full object-cover border border-white/10" alt={username} />
+                        <img src={avatarUrl} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getShatterAvatar(username); }} referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover border border-white/10" alt={username} />
                         <div>
                             <h4 className="text-sm font-black text-white flex items-center gap-1">
                                 {username}
@@ -94,7 +99,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
                     <video 
                         ref={videoRef}
                         src={videoUrl || "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"}
-                        poster={thumbnailUrl}
+                        poster={safePoster}
                         className="w-full h-full object-contain"
                         loop
                         muted={isMuted}
@@ -132,14 +137,14 @@ export const VideoCard: React.FC<VideoCardProps> = ({
                             <button onClick={handleLike} className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${isLiked ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}>
                                 <Heart size={18} fill={isLiked ? "currentColor" : "none"} /> {localLikes}
                             </button>
-                            <button onClick={onCommentClick} className="flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-white transition-colors">
+                            <button onClick={() => { haptics.tap(); onCommentClick?.(); }} className="flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-white transition-colors">
                                 <MessageCircle size={18} /> {comments}
                             </button>
-                            <button onClick={onTip} className="flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-yellow-500 transition-colors">
+                            <button onClick={() => { haptics.tap(); onTip?.(); }} className="flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-yellow-500 transition-colors">
                                 <Gift size={18} /> Tip
                             </button>
                         </div>
-                        <button className="text-gray-400 hover:text-white"><Share2 size={18} /></button>
+                        <button onClick={() => haptics.tap()} className="text-gray-400 hover:text-white"><Share2 size={18} /></button>
                     </div>
                 </div>
             </div>

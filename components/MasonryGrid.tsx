@@ -3,6 +3,7 @@ import { AdCard } from './ads/AdCard';
 import { useNavigate } from 'react-router-dom';
 import { Video, Image as ImageIcon, BookOpen, ShoppingBag, Smartphone, Flame, FileText, BarChart2, Sparkles } from 'lucide-react';
 import { PostCard } from './PostCard';
+import { getShatterImage, resolveSafeAvatarUrl, resolveSafeMediaUrl } from '../utils/shatterMedia';
 
 interface MasonryGridProps {
     items: any[];
@@ -55,8 +56,9 @@ export const MasonryGrid: React.FC<MasonryGridProps> = ({ items, onTip, onCommen
         }
     };
 
-    // Updated gridClass to use a block grid layout with 300px min size as requested.
-    const gridClass = className || "grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 w-full px-0.5";
+    // 3-slice masonry columns across content sections
+    const gridClass = className || "columns-1 sm:columns-3 gap-4 w-full px-0.5";
+    const masonryAspects = ['aspect-[3/4]', 'aspect-square', 'aspect-[4/5]', 'aspect-[5/4]', 'aspect-[4/6]'];
 
     return (
         <div className={gridClass}>
@@ -66,8 +68,8 @@ export const MasonryGrid: React.FC<MasonryGridProps> = ({ items, onTip, onCommen
                 // --- AD CARD RENDER ---
                 if (item.type === 'AD') {
                     return (
-                        <div key={`${item.id}-${index}`} className="break-inside-avoid mb-2 md:mb-4 flex justify-center w-full mx-auto">
-                            <div className="w-full h-[180px] sm:h-[250px] shrink-0">
+                        <div key={`${item.id}-${index}`} className="break-inside-avoid mb-4 block w-full">
+                            <div className="w-full h-[210px] sm:h-[250px] shrink-0">
                                 <AdCard 
                                     height="h-full" 
                                     className="w-full rounded-xl shadow-lg border border-white/5" 
@@ -81,14 +83,16 @@ export const MasonryGrid: React.FC<MasonryGridProps> = ({ items, onTip, onCommen
 
                 const isVisual = ['PHOTO', 'VIDEO', 'SHORT', 'COMIC', 'COLLECTION', 'PRODUCT', 'RESOURCE'].includes(item.type);
                 
-                // Safe avatar access
-                const userAvatar = item.user?.avatar || item.author?.avatar || item.avatar || 'https://picsum.photos/50/50';
+                // Safe avatar & media access
+                const userAvatar = resolveSafeAvatarUrl(item.user?.avatar || item.author?.avatar || item.avatar, item.id);
                 const userName = item.user?.username || item.author?.username || item.creator || 'Creator';
+                const cardImage = resolveSafeMediaUrl(item.thumbnailUrl || item.url || item.image || item.imageUrl, item.id || index);
+                const cardAspect = masonryAspects[index % masonryAspects.length];
 
                 // --- VISUAL CONTENT CARD (Overlay Style) ---
                 if (isVisual) {
                     return (
-                        <div key={`${item.id}-${index}`} className="break-inside-avoid mb-2 md:mb-4 w-full">
+                        <div key={`${item.id}-${index}`} className="break-inside-avoid mb-4 block w-full">
                             <div 
                                 onClick={() => handleItemClick(item)}
                                 className="relative group rounded-xl overflow-hidden cursor-pointer w-full bg-dark-900 border border-white/5 hover:border-brand-500/50 transition-all shadow-md"
@@ -101,10 +105,12 @@ export const MasonryGrid: React.FC<MasonryGridProps> = ({ items, onTip, onCommen
                                         </div>
                                     )}
 
-                                    {/* Main Image */}
+                                    {/* Main Image with staggered masonry height */}
                                     <img 
-                                        src={item.thumbnailUrl || item.url || item.image || item.imageUrl} 
-                                        className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" 
+                                        src={cardImage}
+                                        referrerPolicy="no-referrer"
+                                        onError={(e) => { (e.currentTarget as HTMLImageElement).src = getShatterImage(item.id || index); }}
+                                        className={`w-full ${cardAspect} object-cover transition-transform duration-300 group-hover:scale-105`} 
                                         alt={item.title || item.name || item.content} 
                                         loading="lazy"
                                     />
@@ -113,11 +119,30 @@ export const MasonryGrid: React.FC<MasonryGridProps> = ({ items, onTip, onCommen
                                         {getTypeIcon(item.type)}
                                     </div>
                                     
-                                    {/* Hover Overlay - Titles here only, removed heat */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2 md:p-3 z-20">
-                                        <h4 className="text-white font-bold text-[10px] md:text-xs line-clamp-2 mb-2 leading-tight">
+                                    {/* Hover Overlay - Titles, Tags, and Comic ongoing / watch line */}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 md:p-3.5 z-20">
+                                        {item.type === 'COMIC' && (
+                                            <div className="flex items-center gap-1.5 mb-1.5">
+                                                <span className="px-2 py-0.5 rounded bg-brand-500 text-black font-black text-[9px] uppercase tracking-wider">
+                                                    v2.4 Ongoing
+                                                </span>
+                                                <div className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden">
+                                                    <div className="w-3/4 h-full bg-emerald-400 rounded-full" />
+                                                </div>
+                                            </div>
+                                        )}
+                                        <h4 className="text-white font-bold text-[10px] md:text-xs line-clamp-2 mb-1 leading-tight">
                                             {item.title || item.name || item.content}
                                         </h4>
+
+                                        {/* Tags beneath the title */}
+                                        <div className="flex flex-wrap gap-1 mb-2">
+                                            {(item.tags || [item.category || 'Series']).slice(0, 2).map((t: string, idx: number) => (
+                                                <span key={idx} className="text-[9px] font-bold text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded">
+                                                    #{t}
+                                                </span>
+                                            ))}
+                                        </div>
                                         
                                         <div className="flex items-center justify-between border-t border-white/10 pt-2">
                                             {/* Cart (only for products) */}

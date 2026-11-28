@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Package, Search, Download, FileText, HardDrive, Smartphone, Filter, CheckCircle, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { SHATTER_IMAGES } from '../../utils/shatterMedia';
 
 interface LibraryItem {
     id: string;
@@ -29,7 +30,7 @@ const CollectionItemCard: React.FC<{ item: LibraryItem }> = ({ item }) => {
     return (
         <div onClick={handleAction} className="bg-dark-800 border border-white/5 rounded-xl p-4 hover:border-brand-500/50 transition-all group flex flex-col h-full cursor-pointer">
             <div className="relative aspect-square rounded-lg overflow-hidden mb-4 bg-dark-900 border border-white/5">
-                <img src={item.image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={item.name} />
+                <img src={item.image} referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={item.name} />
                 <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-sm text-[8px] font-black text-white uppercase tracking-widest border border-white/10">
                     {item.size}
                 </div>
@@ -65,21 +66,21 @@ const CollectionItemCard: React.FC<{ item: LibraryItem }> = ({ item }) => {
 
 export default function MyCollection() {
     const navigate = useNavigate();
-    const [filter, setFilter] = useState<'all' | 'purchased' | 'free'>('all');
+    const [filter, setFilter] = useState<'active' | 'previous' | 'reorder'>('active');
     const [searchQuery, setSearchQuery] = useState('');
 
-    const libraryItems: LibraryItem[] = [
-        { id: '1', name: "Cyberpunk Overlay Pack v2", desc: "OBS / Streamlabs", type: 'purchased', image: "https://picsum.photos/300/300?random=101", size: "124MB", date: "Oct 24", price: "$25.00" },
-        { id: '2', name: "Pro Luts Bundle 2025", desc: "For Premiere & DaVinci", type: 'purchased', image: "https://picsum.photos/300/300?random=102", size: "45MB", date: "Oct 22", price: "$30.00" },
-        { id: '3', name: "Sound FX Library: Sci-Fi", desc: "WAV / MP3", type: 'purchased', image: "https://picsum.photos/300/300?random=103", size: "850MB", date: "Oct 22", price: "$15.00" },
-        { id: '4', name: "Exclusive Wallpaper Set 1080p", desc: "Desktop & Mobile", type: 'free', image: "https://picsum.photos/300/300?random=104", size: "28MB", date: "Oct 20", price: "Free" },
-        { id: '5', name: "Streamer Starter Kit", desc: "Graphics & Alerts", type: 'free', image: "https://picsum.photos/300/300?random=105", size: "200MB", date: "Oct 15", price: "Free" },
-        { id: '6', name: "Retro Wave Music Pack", desc: "Copyright Free", type: 'purchased', image: "https://picsum.photos/300/300?random=106", size: "320MB", date: "Oct 10", price: "$20.00" },
+    const libraryItems: Array<LibraryItem & { statusTab: 'active' | 'previous' | 'reorder' }> = [
+        { id: '1', name: "Cyberpunk Overlay Pack v2", desc: "OBS / Streamlabs", type: 'purchased', image: SHATTER_IMAGES.city, size: "124MB", date: "Oct 24", price: "$25.00", statusTab: 'active' },
+        { id: '2', name: "Pro Luts Bundle 2025", desc: "For Premiere & DaVinci", type: 'purchased', image: SHATTER_IMAGES.studio, size: "45MB", date: "Oct 22", price: "$30.00", statusTab: 'active' },
+        { id: '3', name: "Sound FX Library: Sci-Fi", desc: "WAV / MP3", type: 'purchased', image: SHATTER_IMAGES.music, size: "850MB", date: "Oct 22", price: "$15.00", statusTab: 'previous' },
+        { id: '4', name: "Exclusive Wallpaper Set 1080p", desc: "Desktop & Mobile", type: 'free', image: SHATTER_IMAGES.crystal, size: "28MB", date: "Oct 20", price: "Free", statusTab: 'previous' },
+        { id: '5', name: "Streamer Starter Kit", desc: "Graphics & Alerts", type: 'free', image: SHATTER_IMAGES.gaming, size: "200MB", date: "Oct 15", price: "Free", statusTab: 'reorder' },
+        { id: '6', name: "Retro Wave Music Pack", desc: "Copyright Free", type: 'purchased', image: SHATTER_IMAGES.arena, size: "320MB", date: "Oct 10", price: "$20.00", statusTab: 'reorder' },
     ];
 
     const filteredItems = useMemo(() => {
         return libraryItems.filter(item => {
-            const matchesFilter = filter === 'all' || item.type === filter;
+            const matchesFilter = item.statusTab === filter;
             const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
             return matchesFilter && matchesSearch;
         });
@@ -90,9 +91,9 @@ export default function MyCollection() {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-white uppercase tracking-tighter flex items-center gap-3">
-                        <Package className="text-brand-500" size={32} /> My Collection
+                        <Package className="text-brand-500" size={32} /> Orders
                     </h1>
-                    <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">Your digital assets library</p>
+                    <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">Manage active, previous, and reorder commissions & purchases</p>
                 </div>
                 
                 <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
@@ -102,29 +103,29 @@ export default function MyCollection() {
                             type="text" 
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search library..." 
+                            placeholder="Search orders..." 
                             className="w-full bg-dark-800 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:border-brand-500 outline-none transition-all placeholder:text-gray-600 font-bold" 
                         />
                     </div>
                     
                     <div className="flex bg-dark-800 p-1 rounded-xl border border-white/5">
                         <button 
-                            onClick={() => setFilter('all')}
-                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'all' ? 'bg-white text-black shadow-lg' : 'text-gray-500 hover:text-white'}`}
+                            onClick={() => setFilter('active')}
+                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'active' ? 'bg-white text-black shadow-lg' : 'text-gray-500 hover:text-white'}`}
                         >
-                            All Items
+                            Active
                         </button>
                         <button 
-                            onClick={() => setFilter('purchased')}
-                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'purchased' ? 'bg-white text-black shadow-lg' : 'text-gray-500 hover:text-white'}`}
+                            onClick={() => setFilter('previous')}
+                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'previous' ? 'bg-white text-black shadow-lg' : 'text-gray-500 hover:text-white'}`}
                         >
-                            Purchased
+                            Previous
                         </button>
                         <button 
-                            onClick={() => setFilter('free')}
-                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'free' ? 'bg-white text-black shadow-lg' : 'text-gray-500 hover:text-white'}`}
+                            onClick={() => setFilter('reorder')}
+                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'reorder' ? 'bg-white text-black shadow-lg' : 'text-gray-500 hover:text-white'}`}
                         >
-                            Free Claims
+                            Reorder
                         </button>
                     </div>
                 </div>

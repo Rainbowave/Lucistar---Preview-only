@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Smile, Gift, Star, MoreVertical, Heart, AlertCircle } from 'lucide-react';
+import { getShatterAvatar } from '../utils/shatterMedia';
 
 interface ChatMessage {
     id: number;
@@ -70,7 +71,7 @@ export const LiveChat = ({ isLive = true, streamId, onGiftClick, onLikeClick }: 
             const newMsg: ChatMessage = {
                 id: Date.now(),
                 user: randomUser,
-                avatar: `https://picsum.photos/50/50?random=${Math.random()}`,
+                avatar: getShatterAvatar(randomUser),
                 text: randomMsg,
                 color: COLORS[Math.floor(Math.random() * COLORS.length)],
                 isVip: Math.random() > 0.9,
@@ -104,7 +105,7 @@ export const LiveChat = ({ isLive = true, streamId, onGiftClick, onLikeClick }: 
         const msg = {
             id: Date.now(),
             user: 'You',
-            avatar: 'https://picsum.photos/50/50?random=me',
+            avatar: getShatterAvatar('me'),
             text: input,
             color: 'text-brand-400',
             isMod: false

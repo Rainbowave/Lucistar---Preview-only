@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { 
-    Image as ImageIcon, Video, BookOpen, 
+import {
+    Image as ImageIcon, Video, BookOpen,
     BarChart2, Smile, Send, Loader2,
-    Film, Grid, Layout, X, ChevronDown, CircleDot, Vote, Ticket
+    Film, Grid, Layout, Heart, ChevronDown, Ticket, CheckCircle2, Sparkles
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../services/api';
@@ -23,14 +23,18 @@ const POST_TYPES = [
     { id: 'COLLECTION', label: 'Collection', icon: BookOpen },
     { id: 'POLL', label: 'Poll', icon: BarChart2 },
     { id: 'TICKET', label: 'Ticket', icon: Ticket },
+    { id: 'INTIMACY', label: 'Intimacy', icon: Heart },
 ];
+
+const CIRCLES = ['Neon Nights', 'Creators Hub', 'VIP Lounge', 'Close Friends'];
 
 export const InlinePostCreator: React.FC<InlinePostCreatorProps> = ({ userAvatar, userId, onPostCreated }) => {
     const [isExpanded, setIsExpanded] = useState(false);
-    const [postType, setPostType] = useState<PostType>('POST');
+    const [postType, setPostType] = useState<string>('POST');
+    const [intimacyCircle, setIntimacyCircle] = useState<string>(CIRCLES[0]);
     const [content, setContent] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [showTypeSelector, setShowTypeSelector] = useState(false);
+    const [processingStage, setProcessingStage] = useState<number>(0);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     const handleInput = () => {
@@ -42,19 +46,26 @@ export const InlinePostCreator: React.FC<InlinePostCreatorProps> = ({ userAvatar
 
     const handleSubmit = async () => {
         if (!content.trim()) return;
-        
+
         setIsSubmitting(true);
+        setProcessingStage(1);
         try {
+            await new Promise((r) => setTimeout(r, 320));
+            setProcessingStage(2);
+            const resolvedType = (postType === 'INTIMACY' ? 'PHOTO' : postType === 'TICKET' ? 'POLL' : postType) as PostType;
             await api.post('/posts', {
                 userId,
-                type: postType,
-                content: content,
+                type: resolvedType,
+                content,
                 title: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
                 timestamp: Date.now(),
-                privacy: 'public',
-                isAdult: false
+                privacy: postType === 'INTIMACY' ? 'subscribers' : 'public',
+                circleId: postType === 'INTIMACY' ? intimacyCircle : undefined,
+                isAdult: postType === 'INTIMACY'
             });
-            
+            setProcessingStage(3);
+            await new Promise((r) => setTimeout(r, 260));
+
             setContent('');
             setIsExpanded(false);
             if (textareaRef.current) textareaRef.current.style.height = 'auto';
@@ -63,57 +74,65 @@ export const InlinePostCreator: React.FC<InlinePostCreatorProps> = ({ userAvatar
             console.error('Failed to create post:', error);
         } finally {
             setIsSubmitting(false);
+            setProcessingStage(0);
         }
     };
 
-    const activeTypeObj = POST_TYPES.find(t => t.id === postType) || POST_TYPES[0];
-    const ActiveIcon = activeTypeObj.icon;
+    const activeTypeObj = POST_TYPES.find((t) => t.id === postType) || POST_TYPES[0];
+    const isIntimacy = postType === 'INTIMACY';
 
     return (
-        <div className="mb-8 bg-dark-900 border border-white/10 rounded-2xl shadow-lg overflow-hidden transition-all duration-300 relative group">
-            {/* Resize Handles */}
-            <div className="absolute top-0 left-0 w-2 h-2 cursor-nw-resize z-50 hover:bg-brand-500/20"></div>
-            <div className="absolute top-0 right-0 w-2 h-2 cursor-ne-resize z-50 hover:bg-brand-500/20"></div>
-            <div className="absolute bottom-0 left-0 w-2 h-2 cursor-sw-resize z-50 hover:bg-brand-500/20"></div>
-            <div className="absolute bottom-0 right-0 w-2 h-2 cursor-se-resize z-50 hover:bg-brand-500/20"></div>
-            
+        <div className="mb-8 bg-[#17191d] border border-white/10 rounded-[6px] shadow-xl overflow-hidden transition-all duration-300 relative group">
+            {/* Top accent hairline */}
+            <div className="h-[2px] w-full bg-gradient-to-r from-[#fb8a55] via-amber-400/70 to-transparent" />
+
             <div className="p-4 flex items-start gap-4">
-                <img src={userAvatar} alt="User" className="w-10 h-10 rounded-full object-cover border border-white/10 shrink-0 mt-1" />
-                
+                <img
+                    src={userAvatar}
+                    alt="User"
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-[5px] object-cover border border-white/15 shrink-0 mt-1"
+                />
+
                 <div className="flex-1 flex flex-col min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
-                        <button 
-                            onClick={() => setShowTypeSelector(!showTypeSelector)}
-                            className={`flex items-center justify-center w-8 h-8 rounded-full transition-colors ${showTypeSelector ? 'bg-brand-500 text-white' : 'bg-dark-800 text-gray-400 hover:text-white hover:bg-white/5'}`}
-                            title="Select Content Type"
-                        >
-                            <Layout size={16} />
-                        </button>
-                        
-                        <AnimatePresence>
-                            {showTypeSelector && (
-                                <motion.div 
-                                    initial={{ opacity: 0, width: 0 }}
-                                    animate={{ opacity: 1, width: 'auto' }}
-                                    exit={{ opacity: 0, width: 0 }}
-                                    className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+                    {/* Drop Menu Selector including Intimacy */}
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <div className="relative">
+                            <select
+                                aria-label="Content Format"
+                                value={postType}
+                                onChange={(e) => {
+                                    setPostType(e.target.value);
+                                    setIsExpanded(true);
+                                }}
+                                className="bg-[#21232a] border border-white/15 focus:border-[#fb8a55] rounded-[4px] pl-3 pr-7 py-1.5 text-[11px] font-black uppercase tracking-wider text-white outline-none appearance-none cursor-pointer"
+                            >
+                                {POST_TYPES.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                        {t.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#fb8a55] pointer-events-none" />
+                        </div>
+
+                        {isIntimacy && (
+                            <div className="relative">
+                                <select
+                                    aria-label="Intimacy Circle"
+                                    value={intimacyCircle}
+                                    onChange={(e) => setIntimacyCircle(e.target.value)}
+                                    className="bg-[#21232a] border border-pink-500/40 focus:border-pink-400 rounded-[4px] pl-2.5 pr-7 py-1.5 text-[11px] font-bold text-pink-200 outline-none appearance-none cursor-pointer"
                                 >
-                                    {POST_TYPES.map(type => (
-                                        <button
-                                            key={type.id}
-                                            onClick={() => {
-                                                setPostType(type.id as PostType);
-                                                setIsExpanded(true);
-                                            }}
-                                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap border ${postType === type.id ? 'bg-brand-500/20 text-brand-500 border-brand-500/50' : 'bg-dark-800 text-gray-400 border-white/5 hover:bg-white/5 hover:text-white'}`}
-                                        >
-                                            <type.icon size={14} />
-                                            {type.label}
-                                        </button>
+                                    {CIRCLES.map((c) => (
+                                        <option key={c} value={c}>
+                                            Circle: {c}
+                                        </option>
                                     ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                                </select>
+                                <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-pink-300 pointer-events-none" />
+                            </div>
+                        )}
                     </div>
 
                     <textarea
@@ -122,74 +141,103 @@ export const InlinePostCreator: React.FC<InlinePostCreatorProps> = ({ userAvatar
                         onChange={(e) => setContent(e.target.value)}
                         onInput={handleInput}
                         onFocus={() => setIsExpanded(true)}
-                        placeholder={`What's on your mind? Create a ${activeTypeObj.label.toLowerCase()}...`}
-                        className="w-full bg-transparent text-white placeholder-gray-500 resize-none outline-none text-lg min-h-[44px] py-2"
+                        placeholder={
+                            isIntimacy
+                                ? `Share privately in ${intimacyCircle}...`
+                                : `What's on your mind? Create a ${activeTypeObj.label.toLowerCase()}...`
+                        }
+                        className="w-full bg-transparent text-white placeholder-gray-500 resize-none outline-none text-base min-h-[44px] py-1.5"
                         rows={1}
                     />
 
+                    {/* Refreshed Post Processing Pipeline Bar */}
+                    {isSubmitting && (
+                        <div className="mt-2 p-3 rounded-[5px] bg-[#21232a] border border-[#fb8a55]/40 space-y-2 animate-in fade-in duration-200">
+                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
+                                <span className="text-[#fb8a55] flex items-center gap-1.5">
+                                    <Sparkles size={12} className="animate-pulse" />
+                                    {processingStage === 1
+                                        ? 'Preparing Post Payload...'
+                                        : processingStage === 2
+                                        ? 'Verifying Audience & Tags...'
+                                        : 'Broadcast Complete'}
+                                </span>
+                                <span className="font-mono text-gray-300 tabular-nums">
+                                    {processingStage === 1 ? '35%' : processingStage === 2 ? '75%' : '100%'}
+                                </span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-[#121316] overflow-hidden">
+                                <div
+                                    className="h-full bg-[#fb8a55] transition-all duration-300"
+                                    style={{ width: processingStage === 1 ? '35%' : processingStage === 2 ? '75%' : '100%' }}
+                                />
+                            </div>
+                        </div>
+                    )}
+
                     <AnimatePresence>
                         {isExpanded && (
-                            <motion.div 
+                            <motion.div
                                 initial={{ opacity: 0, height: 0 }}
                                 animate={{ opacity: 1, height: 'auto' }}
                                 exit={{ opacity: 0, height: 0 }}
-                                className="flex flex-col pt-4 mt-2 border-t border-white/5 overflow-hidden"
+                                className="flex flex-col pt-3.5 mt-2 border-t border-white/10 overflow-hidden"
                             >
-                                {/* In-page post settings based on type */}
                                 {postType === 'PHOTO' && (
-                                    <div className="mb-4 p-4 border border-dashed border-white/20 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:text-white hover:border-brand-500 transition-colors cursor-pointer bg-dark-950/50">
-                                        <ImageIcon size={24} className="mb-2" />
-                                        <span className="text-xs font-bold uppercase tracking-widest">Click to upload photo</span>
+                                    <div className="mb-3 p-4 border border-dashed border-white/20 rounded-[5px] flex flex-col items-center justify-center text-gray-400 hover:text-white hover:border-[#fb8a55] transition-colors cursor-pointer bg-[#21232a]/60">
+                                        <ImageIcon size={22} className="mb-1.5 text-[#fb8a55]" />
+                                        <span className="text-[10px] font-bold uppercase tracking-widest">Click to upload photo</span>
                                     </div>
                                 )}
                                 {postType === 'VIDEO' && (
-                                    <div className="mb-4 p-4 border border-dashed border-white/20 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:text-white hover:border-brand-500 transition-colors cursor-pointer bg-dark-950/50">
-                                        <Video size={24} className="mb-2" />
-                                        <span className="text-xs font-bold uppercase tracking-widest">Click to upload video</span>
+                                    <div className="mb-3 p-4 border border-dashed border-white/20 rounded-[5px] flex flex-col items-center justify-center text-gray-400 hover:text-white hover:border-[#fb8a55] transition-colors cursor-pointer bg-[#21232a]/60">
+                                        <Video size={22} className="mb-1.5 text-[#fb8a55]" />
+                                        <span className="text-[10px] font-bold uppercase tracking-widest">Click to upload video</span>
                                     </div>
                                 )}
                                 {postType === 'POLL' && (
-                                    <div className="mb-4 space-y-2">
-                                        <input type="text" placeholder="Option 1" className="w-full bg-dark-950 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 outline-none" />
-                                        <input type="text" placeholder="Option 2" className="w-full bg-dark-950 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 outline-none" />
-                                        <button className="text-xs font-bold text-brand-500 hover:text-brand-400 uppercase tracking-widest">+ Add Option</button>
+                                    <div className="mb-3 space-y-2">
+                                        <input type="text" placeholder="Option 1" className="w-full bg-[#21232a] border border-white/10 rounded-[4px] px-3 py-2 text-xs text-white focus:border-[#fb8a55] outline-none" />
+                                        <input type="text" placeholder="Option 2" className="w-full bg-[#21232a] border border-white/10 rounded-[4px] px-3 py-2 text-xs text-white focus:border-[#fb8a55] outline-none" />
                                     </div>
                                 )}
 
-                                <div className="flex items-center justify-between mt-2">
+                                <div className="flex items-center justify-between mt-1 gap-3">
                                     <div className="flex items-center gap-1">
-                                        <button className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-500/10 rounded-full transition-colors">
-                                            <ImageIcon size={20} />
+                                        <button type="button" onClick={() => setPostType('PHOTO')} className="p-2 text-gray-400 hover:text-[#fb8a55] hover:bg-[#fb8a55]/10 rounded-[4px] transition-colors">
+                                            <ImageIcon size={18} />
                                         </button>
-                                        <button className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-500/10 rounded-full transition-colors">
-                                            <Video size={20} />
+                                        <button type="button" onClick={() => setPostType('VIDEO')} className="p-2 text-gray-400 hover:text-[#fb8a55] hover:bg-[#fb8a55]/10 rounded-[4px] transition-colors">
+                                            <Video size={18} />
                                         </button>
-                                        <button className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-500/10 rounded-full transition-colors">
-                                            <BarChart2 size={20} />
+                                        <button type="button" onClick={() => setPostType('POLL')} className="p-2 text-gray-400 hover:text-[#fb8a55] hover:bg-[#fb8a55]/10 rounded-[4px] transition-colors">
+                                            <BarChart2 size={18} />
                                         </button>
-                                        <button className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-500/10 rounded-full transition-colors">
-                                            <Smile size={20} />
+                                        <button type="button" onClick={() => setPostType('INTIMACY')} className="p-2 text-gray-400 hover:text-pink-400 hover:bg-pink-500/10 rounded-[4px] transition-colors" title="Intimacy Mode">
+                                            <Smile size={18} />
                                         </button>
                                     </div>
-                                    
-                                    <div className="flex items-center gap-3">
-                                        <button 
+
+                                    <div className="flex items-center gap-2.5">
+                                        <button
+                                            type="button"
                                             onClick={() => {
                                                 setIsExpanded(false);
                                                 setContent('');
                                                 if (textareaRef.current) textareaRef.current.style.height = 'auto';
                                             }}
-                                            className="text-sm text-gray-400 hover:text-white px-3 py-1.5 transition-colors"
+                                            className="text-xs font-bold text-gray-400 hover:text-white px-3 py-1.5 transition-colors"
                                         >
                                             Cancel
                                         </button>
-                                        <button 
+                                        <button
+                                            type="button"
                                             onClick={handleSubmit}
                                             disabled={!content.trim() || isSubmitting}
-                                            className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:opacity-50 disabled:hover:bg-brand-500 text-white px-6 py-2 rounded-full font-bold transition-all"
+                                            className="flex items-center gap-2 bg-[#fb8a55] hover:bg-[#ffa57a] disabled:opacity-50 text-black px-4 py-2 rounded-[5px] text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
                                         >
-                                            {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-                                            Post
+                                            {isSubmitting ? <Loader2 size={15} className="animate-spin" /> : processingStage === 3 ? <CheckCircle2 size={15} /> : <Send size={14} />}
+                                            <span>Start Post Publishing</span>
                                         </button>
                                     </div>
                                 </div>

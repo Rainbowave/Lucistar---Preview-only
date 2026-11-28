@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Users, Settings, Star, Heart, Zap, MessageSquare, DollarSign } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { RandomCamVideo } from '../components/random-cam/RandomCamVideo';
-import { RandomCamChat } from '../components/random-cam/RandomCamChat';
+import { getShatterAvatar } from '../utils/shatterMedia';
 
 export default function RandomCam() {
-  const navigate = useNavigate();
   const [isSearching, setIsSearching] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [partner, setPartner] = useState<any>(null);
   const [showPreferences, setShowPreferences] = useState(true);
-  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const handleStartSearch = () => {
     setShowPreferences(false);
@@ -23,10 +20,11 @@ export default function RandomCam() {
       setPartner({
         id: 'user_123',
         username: 'Partner',
-        avatar: 'https://picsum.photos/100/100?random=1',
-        rating: 4.8
+        avatar: getShatterAvatar('randomcam_123'),
+        rating: 4.9,
+        description: 'Enjoys exploring neon art, live digital music sets, and arcade bot tournaments.',
       });
-    }, 2000);
+    }, 1800);
   };
 
   const handleNext = () => handleStartSearch();
@@ -35,34 +33,46 @@ export default function RandomCam() {
     setShowPreferences(true);
   };
 
+  const isLiveFullscreen = !showPreferences;
+
   return (
-    <div className="w-screen h-screen flex flex-col bg-[#050505] text-white overflow-hidden">
-      <main className="flex-1 relative w-full h-full">
-        <RandomCamVideo 
-            isSearching={isSearching}
-            isConnected={isConnected}
-            partner={partner}
-            onStartSearch={handleStartSearch}
-            onStop={handleStop}
-            onNext={handleNext}
-            showPreferences={showPreferences}
-            onShowPreferences={() => setShowPreferences(true)}
-        />
-        
-        {/* Chat UI Panel - Removed as per request */}
-        {isChatOpen && (
-            <div className="absolute right-0 top-0 h-full w-80 bg-black/80 border-l border-white/10 p-4 flex flex-col z-20">
-                <h3 className="font-bold mb-4">Messages API</h3>
-                <div className="flex-1 overflow-y-auto mb-4 text-sm text-gray-400">
-                    <p>Partner: Hello!</p>
-                </div>
-                <div className="flex gap-2">
-                    <button className="p-2 bg-green-600 rounded-[5px]"><DollarSign size={16}/></button>
-                    <RandomCamChat isConnected={isConnected} />
-                </div>
+    <div className="w-full h-[calc(100vh-76px)] overflow-hidden bg-[#151820] flex flex-col">
+      {/* Header Bar (shown only during discovery setup before live cam starts) */}
+      {!isLiveFullscreen && (
+        <div className="px-6 py-4 bg-[#1a1e28] flex flex-wrap items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-[6px] bg-[#fb8a55] text-[#14161e] flex items-center justify-center shrink-0">
+              <Camera size={20} />
             </div>
-        )}
-      </main>
+            <div>
+              <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">
+                Random Cam
+              </h1>
+              <p className="text-xs text-gray-400 mt-0.5">
+                Connect globally in live video sessions and play Arcade games on demand.
+              </p>
+            </div>
+          </div>
+
+          <div className="px-3 py-2 rounded-[6px] bg-[#232836] text-emerald-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 tabular-nums">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>12.4K Online</span>
+          </div>
+        </div>
+      )}
+
+      <div className="flex-1 w-full min-h-0 relative bg-[#151820]">
+        <RandomCamVideo
+          isSearching={isSearching}
+          isConnected={isConnected}
+          partner={partner}
+          onStartSearch={handleStartSearch}
+          onStop={handleStop}
+          onNext={handleNext}
+          showPreferences={showPreferences}
+          onShowPreferences={() => setShowPreferences(true)}
+        />
+      </div>
     </div>
   );
 }
